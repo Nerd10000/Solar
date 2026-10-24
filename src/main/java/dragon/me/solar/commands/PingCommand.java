@@ -1,6 +1,7 @@
 package dragon.me.solar.commands;
 
 import dragon.me.solar.Solar;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -8,6 +9,7 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.jetbrains.annotations.Nullable;
 
+@Obfuscate
 public final class PingCommand {
 
     @Command("ping [player]")

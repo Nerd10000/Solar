@@ -1,6 +1,7 @@
 package dragon.me.solar.commands.args.kit;
 
 import dragon.me.solar.kit.InMemoryKit;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -8,6 +9,7 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
+@Obfuscate
 public class KitGiveArg {
     private final KitCommandContext context;
 

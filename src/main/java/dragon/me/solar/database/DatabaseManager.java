@@ -10,6 +10,7 @@ import dragon.me.solar.database.models.PlayerStat;
 import dragon.me.solar.database.models.PlayerStore;
 import dragon.me.solar.database.models.kits.KitLayout;
 import dragon.me.solar.database.models.queue.QueueStat;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +20,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.jetbrains.annotations.Nullable;
 
+@Obfuscate
 public class DatabaseManager {
 
     private String url;

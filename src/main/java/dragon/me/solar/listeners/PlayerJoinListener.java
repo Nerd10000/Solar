@@ -4,6 +4,7 @@ import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.database.DatabaseManager;
 import dragon.me.solar.database.models.PlayerStat;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -11,6 +12,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
+@Obfuscate
 public class PlayerJoinListener implements Listener {
 
     private final ConfigManager configManager;

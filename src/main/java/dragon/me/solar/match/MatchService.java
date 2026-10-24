@@ -22,17 +22,20 @@ import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.match.utils.MatchEndReason;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.queue.InMemoryQueue;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.command.CommandException;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+@Obfuscate
 public class MatchService {
 
     private final MatchManager matchManager;
@@ -247,6 +250,46 @@ public class MatchService {
 
         if (!matchFinished) {
 
+            for (String c : configManager.settingsRecord().victoryRoundCommands()) {
+
+                for (TeamPlayer tp : winner.getMembers()) {
+                    Player p = Bukkit.getPlayer(tp.uuid());
+
+                    if (p == null) {
+                        continue;
+                    }
+
+                    try {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
+                    } catch (CommandException e) {
+                        Solar.instance
+                                .getLogger()
+                                .warning("An error happened while executing '" + c + "'. Message: " + e.getMessage());
+                    }
+                }
+            }
+
+            for (String c : configManager.settingsRecord().loserRoundCommands()) {
+
+                for (TeamPlayer tp : match.getMembers()) {
+                    Player p = Bukkit.getPlayer(tp.uuid());
+
+                    if (winner.getMembers().contains(tp)) continue;
+
+                    if (p == null) {
+                        continue;
+                    }
+
+                    try {
+                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
+                    } catch (CommandException e) {
+                        Solar.instance
+                                .getLogger()
+                                .warning("An error happened while executing '" + c + "'. Message: " + e.getMessage());
+                    }
+                }
+            }
+
             startMatch(match, match.isFFA(), match.getMatchSource());
 
             return;
@@ -276,6 +319,29 @@ public class MatchService {
 
         Bukkit.getPluginManager().callEvent(new MatchEndEvent(new MatchImpl(match), apiReason, new TeamImpl(winner)));
 
+        for (String c : configManager.settingsRecord().victoryMatchCommands()) {
+
+            if (winner != null) {
+
+                for (TeamPlayer p : winner.getMembers()) {
+
+                    Player player = Bukkit.getPlayer(p.uuid());
+
+                    if (player != null) {
+
+                        try {
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", player.getName()));
+                        } catch (CommandException e) {
+                            Solar.instance
+                                    .getLogger()
+                                    .warning("An error happened while executing '" + c + "'. Message: "
+                                            + e.getMessage());
+                        }
+                    }
+                }
+            }
+        }
+
         /*
          * Update W/L only once for the entire FT X match.
          */
@@ -284,6 +350,45 @@ public class MatchService {
             boolean isWinner = team.equals(winner);
 
             for (TeamPlayer tp : team.getMembers()) {
+
+                if (isWinner) {
+                    for (String c : configManager.settingsRecord().victoryMatchCommands()) {
+
+                        Player p = Bukkit.getPlayer(tp.uuid());
+
+                        if (p == null) {
+                            continue;
+                        }
+
+                        try {
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
+                        } catch (CommandException e) {
+                            Solar.instance
+                                    .getLogger()
+                                    .warning("An error happened while executing '" + c + "'. Message: "
+                                            + e.getMessage());
+                        }
+                    }
+                } else {
+
+                    for (String c : configManager.settingsRecord().loserMatchCommands()) {
+
+                        Player p = Bukkit.getPlayer(tp.uuid());
+
+                        if (p == null) {
+                            continue;
+                        }
+
+                        try {
+                            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
+                        } catch (CommandException e) {
+                            Solar.instance
+                                    .getLogger()
+                                    .warning("An error happened while executing '" + c + "'. Message: "
+                                            + e.getMessage());
+                        }
+                    }
+                }
 
                 Solar.cache
                         .getPlayer(tp.uuid(), match.getKit())
@@ -364,6 +469,7 @@ public class MatchService {
                 player.setMaxHealth(kit.flags.maxHealth());
             }
             player.heal(Integer.MAX_VALUE);
+            player.setLevel(0);
             player.setFoodLevel(20);
         }
     }

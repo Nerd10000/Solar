@@ -1,5 +1,6 @@
 package dragon.me.solar.configs.records;
 
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
@@ -109,112 +110,112 @@ public record LanguageRecord(
         @Setting("kiteditor-set") String kitEditorSet,
         @Setting("player-not-editing-kit") String playerNotEditingKit,
         @Setting("player-already-editing-kits") String playerAlreadyEditingKits,
+        @Setting("player-editing-different-kit") String playerEditingDifferentKit,
+        @Setting("can-t-start-match-due-to-conflict") String canTStartMatchDueToConflict,
         @Setting("blocked-commands") String blockedCommands) {
-
+    @Obfuscate
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
             "<prefix><red>This command can only be executed in-game!",
-            "<grey>Your ping is <color:#FCD05C><ping></color:#FCD05C>ms.</grey>",
-            "<color:#FCD05C><target></color:#FCD05C><grey>'s ping is"
-                    + " <color:#FCD05C><ping></color:#FCD05C>ms.</grey>",
+            "<grey>Your ping is <color:#FCD05C><ping></color> ms.</grey>",
+            "<color:#FCD05C><target></color><grey>'s ping is" + " <color:#FCD05C><ping></color> ms.</grey>",
             "<prefix><red>Hey! We have detected that the server does not have"
                     + " <bold><dependency></bold> installed! Please install it and restart the"
                     + " server!</red>",
             "<prefix><red>The arena already exists!</red>",
-            "<prefix><gray>The arena named <color:#FCD05C><arena></color:#FCD05C> was" + " created.</gray>",
-            "<prefix><red>Arena is not found!</red>",
-            "<prefix><gray>You have set the <color:#FCD05C>#<edge></color:#FCD05C> edge of"
-                    + " the arena named <color:#FCD05C><arena></color:#FCD05C>.</gray>",
-            "<prefix><gray>You have set the <color:#FCD05C>#<spawn></color:#FCD05C> spawn"
-                    + " of the arena named <color:#FCD05C><arena></color:#FCD05C>.</gray>",
-            "<prefix><red>Hey! You can't finalize the arena setup as it is unfinished."
+            "<prefix><gray>The arena named <color:#FCD05C><arena></color> was" + " created.</gray>",
+            "<prefix><red>Arena not found!</red>",
+            "<prefix><gray>You have set arena edge #<edge> of"
+                    + " the arena named <color:#FCD05C><arena></color>.</gray>",
+            "<prefix><gray>You have set arena spawn #<spawn>"
+                    + " of the arena named <color:#FCD05C><arena></color>.</gray>",
+            "<prefix><red>Hey! You can't finalize the arena setup because it is incomplete."
                     + " </red><gray>Make sure you have set the <color:#FCD05C>edges and spawn"
-                    + " points</color:#FCD05C>!</gray>",
-            "<prefix><gray>The arena has been <color:#FCD05C>finalized</color:#FCD05C>! Now"
-                    + " please add kits to this arena which you can do with the"
-                    + " <color:#FCD05C>/kit</color:#FCD05C> command</gray>!",
-            "<prefix><gray>The arena has been saved in"
-                    + " <color:#FCD05C>Solar/schems/<name>.schem</color:#FCD05C>!</gray>",
-            "<prefix><red>The task for saving the schematic failed due to a critical error."
-                    + " Check the console for more detail!",
-            "<prefix><gray>You have created a kit named <color:#FCD05C>'<kit></color>" + " !</gray>",
-            "<prefix><red>The kit named '<kit>' already exists!</red>",
-            "<prefix><red>Kit named '<kit>' does not exist!</red>",
-            "<prefix><gray>The items of <color:#FCD05C>'<kit>'</color> have been" + " set!</gray>",
-            "<prefix><gray>The potion effects of <color:#FCD05C>'<kit>'</color> have been" + " set!</gray>",
-            "<prefix><gray>The flags were set for <color:#FCD05C>'<kit>'</color>.</gray> ",
-            "<prefix><gray>The kit <color:#FCD05C>'<kit>'</color> has been" + " finalized!</gray>",
-            "<prefix><gray>The duel invite to <color:#FCD05C>'<player>'</color:#FCD05C>has"
-                    + " <color:#FCD05C>expired</color:#FCD05C>!</gray>",
-            "<prefix><gray>The <color:#FCD05C>FT<rounds></color:#FCD05C>"
-                    + " <color:#FCD05C><kit></color:#FCD05C> duel invite to"
-                    + " <color:#FCD05C>'<player>'</color:#FCD05C> has been sent!</gray>",
-            "<prefix><gray><color:#FCD05C><player></color:#FCD05C> sent you a"
-                    + " <color:#FCD05C>FT<rounds> <kit></color:#FCD05C> duel request! Click"
+                    + " points</color>!</gray>",
+            "<prefix><gray>The arena has been <color:#FCD05C>finalized</color>! Now"
+                    + " please add kits to this arena using the"
+                    + " <color:#FCD05C>/kit</color> command</gray>!",
+            "<prefix><gray>The arena schematic has been saved to"
+                    + " <color:#FCD05C>Solar/schems/<name>.schem</color>!</gray>",
+            "<prefix><red>Saving the schematic failed due to a critical error."
+                    + " Check the console for more details!</red>",
+            "<prefix><gray>You have created kit <color:#FCD05C>'<kit>'</color>!</gray>",
+            "<prefix><red>Kit '<kit>' already exists!</red>",
+            "<prefix><red>Kit '<kit>' does not exist!</red>",
+            "<prefix><gray>The items for <color:#FCD05C>'<kit>'</color> have been" + " set!</gray>",
+            "<prefix><gray>The potion effects for <color:#FCD05C>'<kit>'</color> have been" + " set!</gray>",
+            "<prefix><gray>The flags for <color:#FCD05C>'<kit>'</color> have been set.</gray> ",
+            "<prefix><gray>Kit <color:#FCD05C>'<kit>'</color> has been" + " finalized!</gray>",
+            "<prefix><gray>The duel invite sent to <color:#FCD05C><player></color> has"
+                    + " <color:#FCD05C>expired</color>!</gray>",
+            "<prefix><gray>The <color:#FCD05C>FT<rounds></color>"
+                    + " <color:#FCD05C><kit></color> duel invite to"
+                    + " <color:#FCD05C><player></color> has been sent!</gray>",
+            "<prefix><gray><color:#FCD05C><player></color> sent you a"
+                    + " <color:#FCD05C>FT<rounds> <kit></color> duel request! Click"
                     + " here to <click:run_command:'duel accept"
                     + " <player>'><green><b><u>ACCEPT</u></b></green></click> or"
                     + " <click:run_command:'duel decline"
                     + " <player>'><red><b><u>DECLINE</u></b></red></click>.</gray>",
-            "<prefix><red>You can't send more than 1 duel invite at a time, please wait"
-                    + " until it is declined or accepted!</red>",
-            "<prefix><#FCD05C>The match will begin shortly!",
-            "<prefix><gray>You have declined <color:#fcd05c>'<sender>'</color:#fcd05c>'s" + " duel request!</gray>",
-            "<prefix><color:#fcd05c>'<target>'<gray> has declined you duel request!</gray>",
-            "<prefix><gray><color:#fcd05c><spectator></color:#fcd05c> is now" + " spectating!</gray>",
-            "<prefix><gray><color:#fcd05c><spectator></color:#fcd05c> is not spectating" + " anymore!",
+            "<prefix><red>You can only have one pending duel request at a time. Please wait"
+                    + " until it is accepted or declined!</red>",
+            "<prefix><#FCD05C>The match will begin shortly!</#FCD05C>",
+            "<prefix><gray>You have declined <color:#fcd05c><sender></color>'s" + " duel request!</gray>",
+            "<prefix><gray><color:#fcd05c><target></color> has declined your duel request!</gray>",
+            "<prefix><gray><color:#fcd05c><spectator></color> is now" + " spectating!</gray>",
+            "<prefix><gray><color:#fcd05c><spectator></color> is no longer spectating!</gray>",
             "<prefix><red>Match not found!</red>",
             "<prefix><red>You are already spectating! Please leave first.</red>",
             "<prefix><red>You need to be in spectator mode in order to leave!</red>",
-            "<prefix><color:#fcd05c>☠ <victim></color> died to the hands of <color:#fcd05c><killer></color:#fcd05c>!",
-            "<gray><color:#fcd05c>☠ <victim></color> died in" + " <color:#fcd05c>combat</color:#fcd05c>!</gray>",
+            "<prefix><color:#fcd05c>☠ <victim></color> was killed by <color:#fcd05c><killer></color>!",
+            "<gray><color:#fcd05c>☠ <victim></color> died in" + " <color:#fcd05c>combat</color>!</gray>",
             "<prefix><green>You won the duel!</green>",
             "<prefix><red>You lost the duel. Winner: <color:#FCD05C><winner></color></red>",
             "<prefix><green>You won by forfeit!</green>",
             "<prefix><red>You forfeited the duel. Winner:" + " <color:#FCD05C><winner></color></red>",
             "<prefix><gray>Lobby location has been set.</gray>",
-            "<prefix><gray>Maintenance mode's was changed to" + " <color:#fcd05c>'<status>'</color:#fcd05c>!</gray>",
-            "<prefix><red>Currently you can't start a new match, due to an ongoing"
-                    + " maintenance. Contact the staff team for further information!</red>",
-            "<prefix><red>You can't create a new party while in one!</red>",
-            "<prefix><gray>The <color:#fcd05c>party</color:#fcd05c> has been"
-                    + " <color:#fcd05c>created!</color:#fcd05c>.</gray>",
-            "<prefix><red>You can't <action> the party as you are not the party" + " leader!</red>",
-            "<prefix><gray>The party has been <color:#fcd05c>disbanded</color:#fcd05c> by"
-                    + " <color:#fcd05c><owner></color:#fcd05c>!</gray>",
+            "<prefix><gray>Maintenance mode was changed to" + " <color:#fcd05c><status></color>!</gray>",
+            "<prefix><red>You can't start a new match while maintenance mode is enabled."
+                    + " Contact a staff member for more information!</red>",
+            "<prefix><red>You can't create a party while you're already in one!</red>",
+            "<prefix><gray>The <color:#fcd05c>party</color> has been" + " <color:#fcd05c>created</color>!</gray>",
+            "<prefix><red>You can't <action> the party because you're not its leader!</red>",
+            "<prefix><gray>The party has been <color:#fcd05c>disbanded</color> by"
+                    + " <color:#fcd05c><owner></color>!</gray>",
             "<prefix><red>You are not in a party!</red>",
-            "<prefix><color:#fcd05c><player></color:#fcd05c> <gray>joined the" + " party!</gray>",
-            "<prefix><color:#fcd05c><player></color:#fcd05c><gray> was invited to the" + " party!</gray>",
+            "<prefix><color:#fcd05c><player></color> <gray>joined the" + " party!</gray>",
+            "<prefix><color:#fcd05c><player></color> <gray>was invited to the" + " party!</gray>",
             "<prefix><gray>You have been invited to <color:#fcd05c><player>'s"
-                    + " party</color:#fcd05c></gray>! <click:run_command:'party accept"
+                    + " party</color></gray>! <click:run_command:'party accept"
                     + " <player>'><green><b><u>ACCEPT</u></b></green></click>"
                     + " <click:run_command:'party decline"
                     + " <player>'><red><b><u>DECLINE</u></b></red></click>",
-            "<prefix><red>You have no party invites from that party!",
-            "<prefix><gray><color:#fcd05c><player></color:#fcd05c> left the party!</gray>",
+            "<prefix><red>You don't have a pending invite from that party!</red>",
+            "<prefix><gray><color:#fcd05c><player></color> left the party!</gray>",
             "<prefix><red>Party not found!</red>",
             "<prefix><red>The party is full!</red>",
             "<prefix><red>You are not the leader of the party!</red>",
             "<prefix><red>Invalid event type! Use 'splitfight' or 'ffa'.</red>",
-            "<prefix><gray>The party has been disbanded due to <color:#fcd05c><player></color:#fcd05c> (owner) leaving the server!",
-            "<prefix><gray>The ownership of the party has been transferred to <color:#fcd05c><player></color:#fcd05c>.</gray>",
-            "<prefix><gray><color:#fcd05c><player></color:#fcd05c>'s party's invite was declined!</gray>",
+            "<prefix><gray>The party was disbanded because its owner, <color:#fcd05c><player></color>, left the server!</gray>",
+            "<prefix><gray>Party ownership has been transferred to <color:#fcd05c><player></color>.</gray>",
+            "<prefix><gray><color:#fcd05c><player></color>'s party invite was declined!</gray>",
             List.of(
                     "",
                     "<b><u><gradient:#FCD05C:#A48022>Information about the party</u></b>",
-                    "<color:#fcd05c>Owner: </color:#fcd05c><gray><owner></gray>",
-                    "<color:#fcd05c>Members: </color:#fcd05c><gray><members></gray>"),
-            "<prefix><gray><color:#fcd05c><player></color:#fcd05c> was kicked by the party leader!</gray>",
-            "<prefix><gray>You have been invited to <color:#fcd05c><player>'s party</color:#fcd05c>! Click here to <click:run_command:'party accept <player>'><green><b><u>ACCEPT</u></b></green></click> </gray>",
-            "<prefix><red>You can't start the split fight due to lack of players! You must have at least 2 players to start a party event!",
-            "<prefix><red>A name with that queue already exists",
-            "<prefix><gray>The <color:#fcd05c>'<queue>'</color:#fcd05c> queue was successfully created!</gray>",
-            "<prefix><red>The specified '<queue>' queue does not exists!</red>",
-            "<prefix><gray>The <color:#fcd05c>'<queue>'</color:#fcd05c> queue's flags have been set!</gray>",
-            "<prefix><gray>You've joined the <color:#fcd05c>'<queue>'</color:#fcd05c> queue!</gray>",
-            "<color:#fcd05c>Queue → </color:#fcd05c> <gray>In <queues> queue(s) for <time>!</gray>",
-            "<prefix><red>You can't leave the queue while you are not in the queue!</red>",
-            "<prefix><gray>You have left <queue> queue!</gray>",
-            "<prefix><gray>You have toggled <color:#fcd05c>'<queue>'</color:#fcd05c> to <color:#fcd05c><status></color:#fcd05c>.",
+                    "<color:#fcd05c>Owner: </color><gray><owner></gray>",
+                    "<color:#fcd05c>Members: </color><gray><members></gray>"),
+            "<prefix><gray><color:#fcd05c><player></color> was kicked by the party leader!</gray>",
+            "<prefix><gray>You have been invited to <color:#fcd05c><player>'s party</color>! Click here to <click:run_command:'party accept <player>'><green><b><u>ACCEPT</u></b></green></click> </gray>",
+            "<prefix><red>You can't start a Split Fight because there aren't enough players. At least 2 players are required to start a party event!</red>",
+            "<prefix><red>A queue with that name already exists!</red>",
+            "<prefix><gray>The queue <color:#fcd05c>'<queue>'</color> was created successfully!</gray>",
+            "<prefix><red>The specified queue '<queue>' does not exist!</red>",
+            "<prefix><gray>The flags for queue <color:#fcd05c>'<queue>'</color> have been set!</gray>",
+            "<prefix><gray>You've joined the <color:#fcd05c>'<queue>'</color> queue!</gray>",
+            "<color:#fcd05c>Queue → </color><gray>You're in <queues> queue(s) for <time>!</gray>",
+            "<prefix><red>You're not in a queue!</red>",
+            "<prefix><gray>You've left the <queue> queue!</gray>",
+            "<prefix><gray>You've set queue <color:#fcd05c>'<queue>'</color> to <color:#fcd05c><status></color>.</gray>",
             List.of(
                     "<b><gradient:#FCD05C:#A48022><u>Help for Parties:</u></b>",
                     "<gradient:#FCD05C:#A48022>/party create <gray>- Creates the party.",
@@ -229,11 +230,10 @@ public record LanguageRecord(
                     "<b><gradient:#FCD05C:#A48022><u>Help for Arenas:</u></b>",
                     "<gradient:#FCD05C:#A48022>/arenas create <name> <gray>- Creates an" + " arena named <arena>.",
                     "<gradient:#FCD05C:#A48022>/arenas setEdge <arena> <1 | 2> <gray>- Sets"
-                            + " te #1 or the #2 corner of an arena.",
+                            + " the #1 or #2 corner of an arena.",
                     "<gradient:#FCD05C:#A48022>/arenas setSpawn <arena> <1 | 2> <gray>-"
-                            + " Sets the #1 or the #2 team spawn for the arena.",
-                    "<gradient:#FCD05C:#A48022>/arenas finalize <arena> <gray>-"
-                            + " Saves/Finalizes the arena to the disk.",
+                            + " Sets the #1 or #2 team spawn for the arena.",
+                    "<gradient:#FCD05C:#A48022>/arenas finalize <arena> <gray>-" + " Saves and finalizes the arena.",
                     "<gradient:#FCD05C:#A48022>/arenas saveSchematic <arena> <gray>-"
                             + " Creates a schematic of the arena which is used for cloning it"
                             + " when a match starts! "),
@@ -245,15 +245,17 @@ public record LanguageRecord(
             List.of(
                     "<b><gradient:#FCD05C:#A48022><u>Help for Queue:</u></b>",
                     "<gradient:#FCD05C:#A48022>/queue create <name> <kit> <gray>- Creates a queue.",
-                    "<gradient:#FCD05C:#A48022>/queue set-flags <name> <flags...> <gray>- Sets the flags for the queue which is specified.",
-                    "<gradient:#FCD05C:#A48022>/queue finalize <name> <gray>- Saves/Finalizes the specified queue."),
-            "<prefix><gray>You <status> <color:#fcd05c><change></color:#fcd05c> Elo, going from <color:#fcd05c><old></color:#fcd05c> to <color:#fcd05c><new></color:#fcd05c>.",
+                    "<gradient:#FCD05C:#A48022>/queue set-flags <name> <flags...> <gray>- Sets the flags for the specified queue.",
+                    "<gradient:#FCD05C:#A48022>/queue finalize <name> <gray>- Saves and finalizes the specified queue."),
+            "<prefix><gray>You <status> <color:#fcd05c><change></color> Elo, going from <color:#fcd05c><old></color> to <color:#fcd05c><new></color>.",
             "<b><gradient:#FCD05C:#A48022><u>MATCH FOUND!</u></b>",
             "<gray>We found a match for you, prepare to fight!</gray>",
             "<red><u><b>MATCH TERMINATED!</b></u></red>",
-            "<gray>The match have been terminated due to cheating.",
-            "<prefix><gray>The location for the <color:#fcd05c>kit editor</color:#fcd05c> has been set.",
+            "<gray>The match has been terminated due to cheating.",
+            "<prefix><gray>The <color:#fcd05c>kit editor</color> location has been set.",
             "<prefix><red>You are not editing any kits</red>",
-            "<prefix><red>You can't edit any kits as you are already editing kits!</red>",
+            "<prefix><red>You can't edit kits while you're already editing one!</red>",
+            "<prefix><red>You can't save a different kit when you editing a another kit.",
+            "<prefix><red>The match couldn't be started due to some players being in a queue or editing a kit!",
             "<prefix><red>You can't run <command> now.</red>");
 }

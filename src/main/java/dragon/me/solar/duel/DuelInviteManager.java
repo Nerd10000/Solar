@@ -2,6 +2,7 @@ package dragon.me.solar.duel;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.duel.record.DuelInviteRecord;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -12,6 +13,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
+@Obfuscate
 public class DuelInviteManager {
 
     public List<DuelInviteRecord> duelInviteRecordList = new ArrayList<>();

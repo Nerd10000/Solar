@@ -2,6 +2,7 @@ package dragon.me.solar.commands.args.kit;
 
 import dragon.me.solar.configs.records.KitFlagsRecord;
 import dragon.me.solar.kit.InMemoryKit;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -15,6 +16,7 @@ import org.incendo.cloud.annotations.Default;
 import org.incendo.cloud.annotations.Flag;
 import org.incendo.cloud.annotations.Permission;
 
+@Obfuscate
 public class KitSetFlagsArg {
     private final KitCommandContext context;
 

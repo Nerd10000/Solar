@@ -1,10 +1,14 @@
 package dragon.me.solar.application;
 
 import dragon.me.solar.Solar;
+import io.github.khstov.stringveil.annotations.DoNotObfuscate;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.Bukkit;
 
+@Obfuscate
 public class AntiPiracy {
 
+    @DoNotObfuscate
     private static final String fromBBB = "%%__BUILTBYBIT__%%";
 
     public static void check(boolean devBuild) {

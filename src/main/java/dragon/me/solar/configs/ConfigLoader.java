@@ -3,6 +3,7 @@ package dragon.me.solar.configs;
 import dragon.me.solar.Solar;
 import dragon.me.solar.configs.utils.ItemStackSerializer;
 import dragon.me.solar.configs.utils.PotionEffectSerializer;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import org.bukkit.inventory.ItemStack;
@@ -13,6 +14,7 @@ import org.spongepowered.configurate.serialize.TypeSerializerCollection;
 import org.spongepowered.configurate.yaml.NodeStyle;
 import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
+@Obfuscate
 public class ConfigLoader<T> {
 
     private final Class<T> type;

@@ -25,6 +25,10 @@ public final class MatchEndEvent extends MatchEvent {
         return handlers;
     }
 
+    public static HandlerList getHandlerList() {
+        return handlers;
+    }
+
     public MatchEndReason getReason() {
         return reason;
     }

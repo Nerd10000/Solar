@@ -1,10 +1,12 @@
 package dragon.me.solar.commands;
 
 import dragon.me.solar.commands.args.queues.QueueCommandContext;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import org.incendo.cloud.annotations.Command;
 
+@Obfuscate
 public class QueueCommand {
 
     private final QueueCommandContext context;

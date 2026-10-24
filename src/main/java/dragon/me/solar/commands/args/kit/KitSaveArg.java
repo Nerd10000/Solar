@@ -5,6 +5,7 @@ import dragon.me.solar.database.models.kits.KitEditingSession;
 import dragon.me.solar.database.models.kits.KitLayout;
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.utils.InventoryUtils;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.IOException;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -14,6 +15,7 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
+@Obfuscate
 public class KitSaveArg {
 
     private final KitCommandContext kitContext;
@@ -51,6 +53,11 @@ public class KitSaveArg {
         PlayerInventorySnapshot snapshot = session.snapshot();
 
         KitLayout kitLayout = new KitLayout();
+
+        if (!session.kitId().equals(kitId)) {
+            kitContext.send(p, kitContext.messages().language().playerEditingDifferentKit());
+            return;
+        }
 
         try {
             kitLayout.setPlayerId(p.getUniqueId().toString());

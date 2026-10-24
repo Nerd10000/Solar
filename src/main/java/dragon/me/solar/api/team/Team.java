@@ -29,4 +29,7 @@ public interface Team {
      *  Returns the average rating of the team. Calculated from all the members of the team and averaged.
      */
     int getRating(String queue);
+
+    @Override
+    String toString();
 }

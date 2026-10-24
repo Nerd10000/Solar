@@ -3,12 +3,14 @@ package dragon.me.solar.match.teams;
 import dragon.me.solar.Solar;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.queue.InMemoryQueue;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 
+@Obfuscate
 public class InMemoryTeam {
 
     private List<TeamPlayer> members = new ArrayList<>();

@@ -14,6 +14,7 @@ import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.party.PartyManager;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -23,6 +24,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+@Obfuscate
 public class PlayerQuitEventListener implements Listener {
 
     private final MatchManager matchManager;

@@ -4,6 +4,7 @@ import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.configs.records.KitEditorLocationRecord;
 import dragon.me.solar.configs.records.LobbyRecord;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -12,6 +13,7 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
+@Obfuscate
 public class SolarCommand {
 
     private final ConfigManager configManager;

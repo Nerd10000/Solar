@@ -6,12 +6,14 @@ import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.match.utils.MatchEndReason;
 import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.utils.SoundUtils;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.Iterator;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
+@Obfuscate
 public class MatchAnnouncementService {
     private final ConfigManager configManager;
     private final MessageService messages;

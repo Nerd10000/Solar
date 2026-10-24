@@ -4,6 +4,7 @@ import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.configs.records.LanguageRecord;
 import dragon.me.solar.hooks.Compatibilities;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Arrays;
 import java.util.stream.Stream;
@@ -15,6 +16,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import net.kyori.adventure.title.Title;
 import org.bukkit.entity.Player;
 
+@Obfuscate
 public class MessageService {
     private final ConfigManager configManager;
     private final MiniMessage miniMessage;

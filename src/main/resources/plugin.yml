@@ -10,3 +10,4 @@ depend:
 softdepend:
   - PlaceholderAPI
   - Intave
+  - Skript

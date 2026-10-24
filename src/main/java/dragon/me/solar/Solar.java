@@ -29,6 +29,7 @@ import dragon.me.solar.hooks.CompatibilityChecker;
 import dragon.me.solar.hooks.api.SolarApiImpl;
 import dragon.me.solar.hooks.intave.IntavePunishmentListener;
 import dragon.me.solar.hooks.papi.SolarExpansion;
+import dragon.me.solar.hooks.skript.SolarAddon;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.kit.KitService;
 import dragon.me.solar.listeners.*;
@@ -42,6 +43,7 @@ import dragon.me.solar.party.invite.PartyInviteManager;
 import dragon.me.solar.queue.QueueActionbarService;
 import dragon.me.solar.queue.QueueManager;
 import dragon.me.solar.queue.QueueService;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.File;
 import java.nio.file.Path;
@@ -56,6 +58,7 @@ import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
 
+@Obfuscate
 public final class Solar extends JavaPlugin {
 
     public static Solar instance;
@@ -97,7 +100,7 @@ public final class Solar extends JavaPlugin {
         instance = this;
         context = SolarContext.create(this);
 
-        AntiPiracy.check(true);
+        AntiPiracy.check(false);
 
         configManager = context.configManager;
         arenaManager = context.arenaManager;
@@ -165,6 +168,10 @@ public final class Solar extends JavaPlugin {
             new SolarExpansion(this).register();
         }
 
+        if (compatibilityChecker.isCompatibleWith(Compatibilities.SKRIPT)) {
+            SolarAddon.register();
+        }
+
         queueActionbarService.tick();
 
         solarAPI = new SolarApiImpl();
@@ -203,6 +210,8 @@ public final class Solar extends JavaPlugin {
 
         QueueCommandContext queueCommandContext =
                 new QueueCommandContext(queueManager, kitService, configManager, messageService, queueService);
+
+        boolean shouldBeNamespaced = configManager.settingsRecord().useNamespacedCommands();
 
         parser.parse(
                 new PingCommand(),

@@ -2,12 +2,14 @@ package dragon.me.solar.configs;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.configs.records.*;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.nio.file.Path;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.spongepowered.configurate.ConfigurateException;
 
+@Obfuscate
 public class ConfigManager {
 
     private LanguageRecord languageRecord;

@@ -6,6 +6,7 @@ import dragon.me.solar.duel.record.DuelInviteRecord;
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.messages.MessageService;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -14,6 +15,7 @@ import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Default;
 import org.incendo.cloud.annotations.Flag;
 
+@Obfuscate
 public class DuelRequestArg {
     private final KitManager kitManager;
     private final DuelInviteManager duelInviteManager;

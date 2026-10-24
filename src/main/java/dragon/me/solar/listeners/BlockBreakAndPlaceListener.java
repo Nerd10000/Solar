@@ -5,12 +5,14 @@ import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.utils.MatchStageEnum;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 
+@Obfuscate
 public class BlockBreakAndPlaceListener implements Listener {
 
     private final MatchManager matchManager;

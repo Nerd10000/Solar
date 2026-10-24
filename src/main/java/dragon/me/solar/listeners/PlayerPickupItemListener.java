@@ -5,11 +5,13 @@ import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.match.utils.MatchStageEnum;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 
+@Obfuscate
 public class PlayerPickupItemListener implements Listener {
 
     private final MatchManager matchManager;

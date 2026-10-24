@@ -21,6 +21,7 @@ import com.sk89q.worldedit.world.block.BlockTypes;
 import dragon.me.solar.Solar;
 import dragon.me.solar.arena.InMemoryArena;
 import dragon.me.solar.configs.records.ArenaRecord;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -30,6 +31,7 @@ import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 
+@Obfuscate
 public class FaweHook {
 
     public static CompletableFuture<Void> createArenaSchematic(InMemoryArena arena, World world) {

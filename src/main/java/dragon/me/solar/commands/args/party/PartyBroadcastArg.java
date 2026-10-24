@@ -3,6 +3,7 @@ package dragon.me.solar.commands.args.party;
 import dragon.me.solar.Solar;
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.party.invite.PartyInviteRecord;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.time.Instant;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -11,6 +12,7 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
+@Obfuscate
 public class PartyBroadcastArg {
 
     private final PartyCommandContext context;

@@ -1,10 +1,12 @@
 package dragon.me.solar.utils;
 
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.io.*;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+@Obfuscate
 public class InventoryUtils {
 
     public static byte[] serialize(ItemStack[] itemStacks) throws IOException {
