@@ -3,12 +3,14 @@ package dragon.me.solar.queue;
 import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.messages.MessageService;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.time.Duration;
 import java.util.*;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+@Obfuscate
 public class QueueActionbarService {
 
     private final QueueService queueService;

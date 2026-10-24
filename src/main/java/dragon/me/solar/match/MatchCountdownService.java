@@ -6,10 +6,12 @@ import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.utils.SoundUtils;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
+@Obfuscate
 public class MatchCountdownService {
     private final Solar plugin;
     private final ConfigManager configManager;
@@ -43,7 +45,7 @@ public class MatchCountdownService {
                                             player,
                                             "<gray>Match starts in <color:#FCD05C>"
                                                     + secondsLeft
-                                                    + "</color>...</gray>");
+                                                    + "</color>...</gray>"); // TODO
                                 }
                             },
                             i * 20L);

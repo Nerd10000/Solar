@@ -7,10 +7,12 @@ import dragon.me.solar.database.models.PlayerStat;
 import dragon.me.solar.database.models.StatKey;
 import dragon.me.solar.database.models.queue.QueueKey;
 import dragon.me.solar.database.models.queue.QueueStat;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
+@Obfuscate
 public class PlayerCache {
 
     private final AsyncLoadingCache<StatKey, PlayerStat> statCache;

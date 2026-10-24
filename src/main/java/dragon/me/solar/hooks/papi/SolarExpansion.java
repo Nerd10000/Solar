@@ -5,6 +5,7 @@ import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.party.InMemoryParty;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -15,6 +16,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+@Obfuscate
 public class SolarExpansion extends PlaceholderExpansion {
 
     private final Solar instance;
@@ -50,7 +52,7 @@ public class SolarExpansion extends PlaceholderExpansion {
         if (args.length == 0) {
             return null;
         }
-        instance.getLogger().info("[PAPI-DEBUG] params=" + Arrays.toString(args));
+        // Tinstance.getLogger().info("[PAPI-DEBUG] params=" + Arrays.toString(args));
         switch (args[0].toLowerCase(Locale.ROOT)) {
             case "wins":
                 if (args.length < 3) {

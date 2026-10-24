@@ -11,6 +11,10 @@ public final class MatchRoundStartEvent extends MatchEvent {
         super(match);
     }
 
+    public static HandlerList getHandlerList() {
+        return handlers;
+    }
+
     @Override
     public @NotNull HandlerList getHandlers() {
         return handlers;

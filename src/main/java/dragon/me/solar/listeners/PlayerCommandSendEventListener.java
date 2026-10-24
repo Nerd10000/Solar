@@ -3,12 +3,17 @@ package dragon.me.solar.listeners;
 import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.messages.MessageService;
+import io.github.khstov.stringveil.annotations.Obfuscate;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
+@Obfuscate
 public class PlayerCommandSendEventListener implements Listener {
 
     private final ConfigManager configManager;
@@ -19,21 +24,32 @@ public class PlayerCommandSendEventListener implements Listener {
         this.messageService = messageService;
     }
 
-    @EventHandler
-    public void onPlayerCommandSend(PlayerCommandPreprocessEvent event) {
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = false)
+    public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
+        UUID uuid = event.getPlayer().getUniqueId();
 
-        if (!Solar.matchManager.isPlayerInAMatch(event.getPlayer().getUniqueId())) return;
+        boolean inDuel = Solar.matchManager.isPlayerInAMatch(uuid);
+        boolean isEditing = Solar.kitService.getEditingSessions().containsKey(uuid);
 
-        for (String s : configManager.settingsRecord().whitelistedMatchCommands()) {
+        if (!inDuel && !isEditing) {
+            return;
+        }
 
-            Pattern pattern = Pattern.compile(s);
+        String command = event.getMessage();
 
-            Matcher matcher = pattern.matcher(event.getMessage());
+        for (String regex : configManager.settingsRecord().whitelistedMatchCommands()) {
+            Pattern pattern = Pattern.compile(regex, Pattern.CASE_INSENSITIVE);
+            Matcher matcher = pattern.matcher(command);
 
             if (matcher.matches()) {
-
-                // TODO Add message here!
                 event.setCancelled(true);
+
+                messageService.send(
+                        event.getPlayer(),
+                        messageService.language().blockedCommands(),
+                        Placeholder.parsed("command", command));
+
+                return;
             }
         }
     }

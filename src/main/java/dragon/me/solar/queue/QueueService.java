@@ -77,6 +77,17 @@ public class QueueService {
         }
     }
 
+    public boolean isPlayerInAQueue(UUID playerId) {
+
+        for (Map.Entry<String, InMemoryQueue> entry : queueManager.queueManagerMap.entrySet()) {
+
+            if (entry.getValue().inQueue(playerId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public void startMatch(Player p, InMemoryQueue queue) {
 
         if (queue != null) {

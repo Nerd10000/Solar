@@ -1,25 +1,35 @@
 package dragon.me.solar.configs.records;
 
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
+@Obfuscate
 @ConfigSerializable
 public record SettingsRecord(
         @Setting("arena") GlobalArenaSettingsRecord arena,
         @Setting("duel-request-expire-time") long duelRequestExpireTime,
         @Setting("lobby-location") LobbyRecord lobbyRecord,
+        @Setting("kiteditor-location") KitEditorLocationRecord kiteditorLocation,
         @Setting("sounds") SoundRecords soundRecords,
         @Setting("teleport-to-lobby-on-join") boolean teleportToLobbyOnJoin,
         @Setting("party-invite-expire-time") long partyInviteExpireTime,
         @Setting("rating-settings") RatingSettingsRecord ratingSettings,
-        @Setting("whitelisted-match-commands") List<String> whitelistedMatchCommands) {
+        @Setting("whitelisted-match-commands") List<String> whitelistedMatchCommands,
+        @Setting("use-namespaced-commands") boolean useNamespacedCommands,
+
+        @Setting("vicotry-match-commands") List<String> victoryMatchCommands,
+        @Setting("loser-match-commands") List<String> loserMatchCommands,
+        @Setting("vicotry-round-commands") List<String> victoryRoundCommands,
+        @Setting("loser-round-commands") List<String> loserRoundCommands) {
 
     public static final SettingsRecord DEFAULTS = new SettingsRecord(
             GlobalArenaSettingsRecord.DEFAULTS,
             120000,
             new LobbyRecord(0, 0, 0, 0f, 0f, "world"),
+            new KitEditorLocationRecord(0, 0, 0, 0f, 0f, "world"),
             new SoundRecords(
                     "block.note.block.pling",
                     "block.beacon.activate",
@@ -32,7 +42,12 @@ public record SettingsRecord(
             true,
             120000,
             RatingSettingsRecord.DEFAULT,
-            new ArrayList<>(List.of("^/queue(?:\\s+.*)?$", "^/duel(?:\\s+.*)?$", "^/party(?:\\s+.*)?$")));
+            new ArrayList<>(List.of("^/queue(?:\\s+.*)?$", "^/duel(?:\\s+.*)?$", "^/party(?:\\s+.*)?$")),
+            false,
+            new ArrayList<>(List.of()),
+            new ArrayList<>(List.of()),
+            new ArrayList<>(List.of()),
+            new ArrayList<>(List.of()));
 
     public SettingsRecord updateLobbyLocation(LobbyRecord record) {
 
@@ -40,11 +55,38 @@ public record SettingsRecord(
                 this.arena,
                 this.duelRequestExpireTime,
                 record,
+                this.kiteditorLocation,
                 this.soundRecords,
                 this.teleportToLobbyOnJoin,
                 this.partyInviteExpireTime,
                 this.ratingSettings,
-                this.whitelistedMatchCommands);
+                this.whitelistedMatchCommands,
+                this.useNamespacedCommands,
+                this.victoryMatchCommands,
+                this.loserMatchCommands,
+                this.victoryRoundCommands,
+                this.loserRoundCommands);
+
+        return prev;
+    }
+
+    public SettingsRecord updateKitEditorLocation(KitEditorLocationRecord record) {
+
+        SettingsRecord prev = new SettingsRecord(
+                this.arena,
+                this.duelRequestExpireTime,
+                this.lobbyRecord,
+                record,
+                this.soundRecords,
+                this.teleportToLobbyOnJoin,
+                this.partyInviteExpireTime,
+                this.ratingSettings,
+                this.whitelistedMatchCommands,
+                this.useNamespacedCommands,
+                this.victoryMatchCommands,
+                this.loserMatchCommands,
+                this.victoryRoundCommands,
+                this.loserRoundCommands);
 
         return prev;
     }

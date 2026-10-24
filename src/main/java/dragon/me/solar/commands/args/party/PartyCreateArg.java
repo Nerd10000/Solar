@@ -1,11 +1,13 @@
 package dragon.me.solar.commands.args.party;
 
 import dragon.me.solar.party.InMemoryParty;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
 
+@Obfuscate
 public class PartyCreateArg {
     private final PartyCommandContext context;
 

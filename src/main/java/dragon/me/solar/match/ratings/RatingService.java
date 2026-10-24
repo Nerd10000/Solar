@@ -6,6 +6,7 @@ import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.queue.InMemoryQueue;
 import dragon.me.solar.utils.MathUtils;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +17,7 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+@Obfuscate
 public class RatingService {
 
     public static CompletableFuture<Void> updateRating(InMemoryTeam winner, InMemoryTeam loser, InMemoryQueue queue) {

@@ -1,7 +1,9 @@
 package dragon.me.solar.listeners;
 
 import dragon.me.solar.Solar;
+import dragon.me.solar.commands.args.kit.PlayerInventorySnapshot;
 import dragon.me.solar.database.models.PlayerStore;
+import dragon.me.solar.database.models.kits.KitEditingSession;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.MatchService;
@@ -12,6 +14,7 @@ import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.party.PartyManager;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -21,6 +24,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+@Obfuscate
 public class PlayerQuitEventListener implements Listener {
 
     private final MatchManager matchManager;
@@ -43,6 +47,26 @@ public class PlayerQuitEventListener implements Listener {
     public void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
         UUID uuid = event.getPlayer().getUniqueId();
+
+        if (Solar.kitService.getEditingSessions().containsKey(uuid)) {
+
+            KitEditingSession session = Solar.kitService.getEditingSessions().get(uuid);
+
+            if (session != null) {
+
+                PlayerInventorySnapshot snapshot = session.snapshot();
+
+                player.getInventory().clear();
+                player.getInventory().setArmorContents(snapshot.armor());
+                player.getInventory().setStorageContents(snapshot.contents());
+                player.getInventory().setItemInOffHand(snapshot.offhand());
+
+                player.updateInventory();
+
+                Solar.kitService.getEditingSessions().remove(uuid);
+                player.teleport(Solar.configManager.getLobbyLocation());
+            }
+        }
 
         /*
          *

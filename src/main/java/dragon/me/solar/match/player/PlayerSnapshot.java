@@ -14,21 +14,25 @@ public class PlayerSnapshot {
     private final ItemStack[] armor;
     private final ItemStack offhand;
     private final List<PotionEffect> effects;
+    private final int xp;
 
     public PlayerSnapshot(
-            ItemStack[] contents, ItemStack[] armor, ItemStack offhand, Collection<PotionEffect> effects) {
+            ItemStack[] contents, ItemStack[] armor, ItemStack offhand, Collection<PotionEffect> effects, int xp) {
         this.contents = cloneArray(contents);
         this.armor = cloneArray(armor);
         this.offhand = offhand != null && offhand.getType() != Material.AIR ? offhand.clone() : null;
         this.effects = new ArrayList<>(effects);
+        this.xp = xp;
     }
 
     public static PlayerSnapshot capture(Player player) {
+
         return new PlayerSnapshot(
                 player.getInventory().getStorageContents(),
                 player.getInventory().getArmorContents(),
                 player.getInventory().getItemInOffHand(),
-                player.getActivePotionEffects());
+                player.getActivePotionEffects(),
+                player.getLevel());
     }
 
     public void restore(Player player) {
@@ -44,6 +48,10 @@ public class PlayerSnapshot {
 
         if (offhand != null) {
             player.getInventory().setItemInOffHand(offhand.clone());
+        }
+
+        if (xp != 0) {
+            player.setLevel((int) xp);
         }
 
         for (PotionEffect effect : player.getActivePotionEffects()) {

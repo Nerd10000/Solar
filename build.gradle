@@ -26,7 +26,7 @@ configurations {
 	}
 }
 group = 'dragon.me'
-version = '0.1.1.beta.5'
+version = '0.1.1.beta.7'
 
 repositories {
 	mavenCentral()
@@ -56,6 +56,11 @@ repositories {
 	// Intave
 	maven {
 		url = uri("https://repo.janmm14.de/repository/intave/")
+	}
+
+	//Skript
+	maven {
+		url 'https://repo.skriptlang.org/releases'
 	}
 }
 
@@ -90,6 +95,9 @@ dependencies {
 	compileOnly 'me.clip:placeholderapi:2.12.3'
 
 	compileOnly("de.jpx3.intave.access:intave-access:14.4.2")
+
+	//Skript
+	compileOnly 'com.github.SkriptLang:Skript:2.17.0'
 }
 
 spotbugs {

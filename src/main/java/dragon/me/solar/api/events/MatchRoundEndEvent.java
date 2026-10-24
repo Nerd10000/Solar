@@ -22,6 +22,10 @@ public final class MatchRoundEndEvent extends MatchEvent {
         return handlers;
     }
 
+    public static HandlerList getHandlerList() {
+        return handlers;
+    }
+
     public Team getWinner() {
         return winner;
     }

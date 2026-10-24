@@ -12,8 +12,10 @@ import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.party.PartyManager;
 import dragon.me.solar.party.PartyService;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
+import java.util.UUID;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -21,6 +23,7 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Flag;
 
+@Obfuscate
 public class PartyStartArg {
 
     private final PartyManager partyManager;
@@ -84,6 +87,13 @@ public class PartyStartArg {
         if (inMemoryKit == null) {
             messages.send(player, messages.language().kitNotFound(), Placeholder.parsed("kit", kit));
             return;
+        }
+
+        for (UUID uuid : party.getMemberList()) {
+            if (Solar.kitService.getEditingSessions().containsKey(uuid) || Solar.queueService.isPlayerInAQueue(uuid)) {
+                messages.send(player, messages.language().canTStartMatchDueToConflict());
+                return;
+            }
         }
 
         switch (eventType.toLowerCase()) {

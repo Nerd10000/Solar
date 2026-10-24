@@ -14,13 +14,7 @@ import dragon.me.solar.commands.args.arena.ArenaSpawnArg;
 import dragon.me.solar.commands.args.duel.DuelAcceptArg;
 import dragon.me.solar.commands.args.duel.DuelDeclineArg;
 import dragon.me.solar.commands.args.duel.DuelRequestArg;
-import dragon.me.solar.commands.args.kit.KitCommandContext;
-import dragon.me.solar.commands.args.kit.KitCreateArg;
-import dragon.me.solar.commands.args.kit.KitFinalizeArg;
-import dragon.me.solar.commands.args.kit.KitGiveArg;
-import dragon.me.solar.commands.args.kit.KitSetEffectsArg;
-import dragon.me.solar.commands.args.kit.KitSetFlagsArg;
-import dragon.me.solar.commands.args.kit.KitSetItemsArg;
+import dragon.me.solar.commands.args.kit.*;
 import dragon.me.solar.commands.args.party.*;
 import dragon.me.solar.commands.args.queues.*;
 import dragon.me.solar.configs.ConfigManager;
@@ -35,6 +29,7 @@ import dragon.me.solar.hooks.CompatibilityChecker;
 import dragon.me.solar.hooks.api.SolarApiImpl;
 import dragon.me.solar.hooks.intave.IntavePunishmentListener;
 import dragon.me.solar.hooks.papi.SolarExpansion;
+import dragon.me.solar.hooks.skript.SolarAddon;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.kit.KitService;
 import dragon.me.solar.listeners.*;
@@ -48,6 +43,7 @@ import dragon.me.solar.party.invite.PartyInviteManager;
 import dragon.me.solar.queue.QueueActionbarService;
 import dragon.me.solar.queue.QueueManager;
 import dragon.me.solar.queue.QueueService;
+import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.File;
 import java.nio.file.Path;
@@ -62,6 +58,7 @@ import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
 
+@Obfuscate
 public final class Solar extends JavaPlugin {
 
     public static Solar instance;
@@ -103,7 +100,7 @@ public final class Solar extends JavaPlugin {
         instance = this;
         context = SolarContext.create(this);
 
-        AntiPiracy.check(true);
+        AntiPiracy.check(false);
 
         configManager = context.configManager;
         arenaManager = context.arenaManager;
@@ -171,6 +168,10 @@ public final class Solar extends JavaPlugin {
             new SolarExpansion(this).register();
         }
 
+        if (compatibilityChecker.isCompatibleWith(Compatibilities.SKRIPT)) {
+            SolarAddon.register();
+        }
+
         queueActionbarService.tick();
 
         solarAPI = new SolarApiImpl();
@@ -209,6 +210,8 @@ public final class Solar extends JavaPlugin {
 
         QueueCommandContext queueCommandContext =
                 new QueueCommandContext(queueManager, kitService, configManager, messageService, queueService);
+
+        boolean shouldBeNamespaced = configManager.settingsRecord().useNamespacedCommands();
 
         parser.parse(
                 new PingCommand(),
@@ -255,7 +258,10 @@ public final class Solar extends JavaPlugin {
                 new QueueFinalizeArg(queueCommandContext),
                 new QueueJoinArg(queueCommandContext),
                 new QueueLeaveArg(queueCommandContext),
-                new QueueToggleArg(queueCommandContext));
+                new QueueToggleArg(queueCommandContext),
+                new KitEditArg(kitCommandContext),
+                new KitSaveArg(kitCommandContext),
+                new KitResetArg(kitCommandContext));
     }
 
     public void registerListeners() {
