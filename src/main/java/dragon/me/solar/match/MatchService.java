@@ -23,12 +23,8 @@ import dragon.me.solar.match.utils.MatchEndReason;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.queue.InMemoryQueue;
 import io.github.khstov.stringveil.annotations.Obfuscate;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.logging.Level;
-import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
-import org.bukkit.Location;
-import org.bukkit.World;
+import org.bukkit.*;
 import org.bukkit.command.CommandException;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
@@ -152,28 +148,24 @@ public class MatchService {
             teleportTeam(match.getTeamList().get(1), team2Spawn);
 
         } else {
-            int playerCount = match.getTeamList().size();
-            double rotation = ThreadLocalRandom.current().nextDouble(0, Math.PI * 2);
-            for (int index = 0; index < playerCount; index++) {
-                InMemoryTeam team = match.getTeamList().get(index);
 
-                double angle = rotation + (2 * Math.PI * index) / playerCount;
+            if (arena.center == null) {
+                Solar.instance.getLogger().severe("FFA center is not configured for " + arena.name);
 
-                int x = (int) Math.round(
-                        center.x() + Math.cos(angle) * 5 // TODO make it customizable
-                        );
+                gridManager.free(match.getGridSlot());
+                return false;
+            }
 
-                int z = (int) Math.round(
-                        center.z() + Math.sin(angle) * 5 // TODO make it customizable
-                        );
+            Location ffaSpawn = arena.center.toLocation(world, center);
 
-                Location onGroundCenter = world.getHighestBlockAt(x, z).getLocation();
+            for (InMemoryTeam team : match.getTeamList()) {
+                for (TeamPlayer member : team.getMembers()) {
+                    Player player = Bukkit.getPlayer(member.uuid());
 
-                Player player = Bukkit.getPlayer(team.getMembers().get(0).uuid());
-
-                if (player != null) {
-                    player.teleport(onGroundCenter.add(0.5, 1, 0.5));
-                    player.setGameMode(GameMode.SURVIVAL);
+                    if (player != null) {
+                        player.teleport(ffaSpawn);
+                        player.setGameMode(GameMode.SURVIVAL);
+                    }
                 }
             }
         }

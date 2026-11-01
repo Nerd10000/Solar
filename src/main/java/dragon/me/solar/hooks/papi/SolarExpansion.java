@@ -358,18 +358,19 @@ public class SolarExpansion extends PlaceholderExpansion {
             for (String kitId : Solar.context().kitManager.getKits().keySet()) {
                 sum += Solar.context().cache.getLosses(uuid, kitId);
             }
-            instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ", sum=" + sum);
+            //            instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ",
+            // sum=" + sum);
             return String.valueOf(sum);
         }
 
         // Specific kit
         if (kit != null && !kit.isBlank()) {
-            instance.getLogger()
-                    .info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ", wins="
-                            + Solar.context().cache.getWins(uuid, kit));
+            //            instance.getLogger()
+            //                    .info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ", wins="
+            //                            + Solar.context().cache.getWins(uuid, kit));
             return String.valueOf(Solar.context().cache.getLosses(uuid, kit));
         }
-        instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName());
+        // instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName());
         return null;
     }
 

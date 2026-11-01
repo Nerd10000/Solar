@@ -7,10 +7,7 @@ import dragon.me.solar.arena.ArenaManager;
 import dragon.me.solar.arena.DupeArenaGenerator;
 import dragon.me.solar.arena.GridManager;
 import dragon.me.solar.commands.*;
-import dragon.me.solar.commands.args.arena.ArenaCreateArg;
-import dragon.me.solar.commands.args.arena.ArenaEdgeArg;
-import dragon.me.solar.commands.args.arena.ArenaFinalizeArg;
-import dragon.me.solar.commands.args.arena.ArenaSpawnArg;
+import dragon.me.solar.commands.args.arena.*;
 import dragon.me.solar.commands.args.duel.DuelAcceptArg;
 import dragon.me.solar.commands.args.duel.DuelDeclineArg;
 import dragon.me.solar.commands.args.duel.DuelRequestArg;
@@ -29,7 +26,6 @@ import dragon.me.solar.hooks.CompatibilityChecker;
 import dragon.me.solar.hooks.api.SolarApiImpl;
 import dragon.me.solar.hooks.intave.IntavePunishmentListener;
 import dragon.me.solar.hooks.papi.SolarExpansion;
-import dragon.me.solar.hooks.skript.SolarAddon;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.kit.KitService;
 import dragon.me.solar.listeners.*;
@@ -168,9 +164,9 @@ public final class Solar extends JavaPlugin {
             new SolarExpansion(this).register();
         }
 
-        if (compatibilityChecker.isCompatibleWith(Compatibilities.SKRIPT)) {
-            SolarAddon.register();
-        }
+        //        if (compatibilityChecker.isCompatibleWith(Compatibilities.SKRIPT)) {
+        //            SolarAddon.register();
+        //        }
 
         queueActionbarService.tick();
 
@@ -220,6 +216,7 @@ public final class Solar extends JavaPlugin {
                 new ArenaEdgeArg(messageService),
                 new ArenaSpawnArg(messageService),
                 new ArenaFinalizeArg(messageService),
+                new ArenaSetCenterArg(messageService),
                 new KitCommand(kitManager),
                 new KitCreateArg(kitCommandContext),
                 new KitSetItemsArg(kitCommandContext),

@@ -11,6 +11,7 @@ public class AntiPiracy {
     @DoNotObfuscate
     private static final String fromBBB = "%%__BUILTBYBIT__%%";
 
+    @DoNotObfuscate
     public static void check(boolean devBuild) {
 
         if (!fromBBB.equalsIgnoreCase("true") && !devBuild) {

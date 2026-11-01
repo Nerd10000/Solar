@@ -42,6 +42,7 @@ public class ArenaManager {
             inMemoryArena.isSpawn2Set = true;
             inMemoryArena.isMaxBorderSet = true;
             inMemoryArena.isMinBorderSet = true;
+            inMemoryArena.center = entry.getValue().center();
             create(inMemoryArena);
         }
     }

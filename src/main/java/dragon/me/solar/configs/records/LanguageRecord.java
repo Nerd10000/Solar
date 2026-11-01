@@ -24,6 +24,8 @@ public record LanguageRecord(
         @Setting("arena-schem-saved") String arenaSchemSaved,
         @Setting("arena-schem-error") String arenaSchemError,
 
+        @Setting("arena-center-set") String arenaCenterSet,
+
         // Kit management
         @Setting("kit-created") String kitCreated,
         @Setting("kit-exists") String kitExists,
@@ -139,6 +141,7 @@ public record LanguageRecord(
                     + " <color:#FCD05C>Solar/schems/<name>.schem</color>!</gray>",
             "<prefix><red>Saving the schematic failed due to a critical error."
                     + " Check the console for more details!</red>",
+            "<prefix><gray>The <color:#FCD05C>center</color:#FCD05C> location has been set.</gray>",
             "<prefix><gray>You have created kit <color:#FCD05C>'<kit>'</color>!</gray>",
             "<prefix><red>Kit '<kit>' already exists!</red>",
             "<prefix><red>Kit '<kit>' does not exist!</red>",

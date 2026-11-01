@@ -14,6 +14,7 @@ public record ArenaRecord(
         @Setting("max-x") int maxX,
         @Setting("max-y") int maxY,
         @Setting("max-z") int maxZ,
+        @Setting("center") ArenaSpawn center,
         @Setting("spawn-1") ArenaSpawn spawn1,
         @Setting("spawn-2") ArenaSpawn spawn2,
         @Setting("schem-path") String schematicPath) {

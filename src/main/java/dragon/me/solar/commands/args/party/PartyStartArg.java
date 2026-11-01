@@ -22,6 +22,7 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Flag;
+import org.incendo.cloud.annotations.suggestion.Suggestions;
 
 @Obfuscate
 public class PartyStartArg {
@@ -52,11 +53,16 @@ public class PartyStartArg {
         this.messages = messages;
     }
 
+    @Suggestions("eventTypes")
+    public List<String> eventTypes() {
+        return List.of("ffa", "split");
+    }
+
     @Command("party start <kit> <eventType>")
     public void start(
             CommandSourceStack stack,
-            @Argument("kit") String kit,
-            @Argument("eventType") String eventType,
+            @Argument(value = "kit", suggestions = "kits") String kit,
+            @Argument(value = "eventType", suggestions = "eventTypes") String eventType,
             @Flag("rounds") Integer rounds) {
 
         if (!(stack.getSender() instanceof Player player)) {
