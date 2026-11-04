@@ -2,7 +2,6 @@ package dragon.me.solar.duel;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.duel.record.DuelInviteRecord;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -13,7 +12,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
-@Obfuscate
 public class DuelInviteManager {
 
     public List<DuelInviteRecord> duelInviteRecordList = new ArrayList<>();
@@ -91,11 +89,13 @@ public class DuelInviteManager {
     public void expireTimer() {
         Bukkit.getScheduler()
                 .runTaskTimer(
-                        Solar.instance,
+                        Solar.instance(),
                         () -> {
                             long now = System.currentTimeMillis();
-                            long expireTime =
-                                    Solar.configManager.settingsRecord().duelRequestExpireTime();
+                            long expireTime = Solar.context()
+                                    .configManager
+                                    .settingsRecord()
+                                    .duelRequestExpireTime();
 
                             Iterator<DuelInviteRecord> iterator = duelInviteRecordList.iterator();
 
@@ -108,16 +108,20 @@ public class DuelInviteManager {
                                     Player receiver = Bukkit.getPlayer(invite.receiver());
 
                                     if (sender != null && receiver != null) {
-                                        sender.sendMessage(Solar.miniMessage.deserialize(
-                                                Solar.configManager
-                                                        .languageRecord()
-                                                        .duelRequestExpired(),
-                                                Placeholder.parsed("player", receiver.getName()),
-                                                Placeholder.parsed(
-                                                        "prefix",
-                                                        Solar.configManager
+                                        sender.sendMessage(Solar.context()
+                                                .miniMessage
+                                                .deserialize(
+                                                        Solar.context()
+                                                                .configManager
                                                                 .languageRecord()
-                                                                .prefix())));
+                                                                .duelRequestExpired(),
+                                                        Placeholder.parsed("player", receiver.getName()),
+                                                        Placeholder.parsed(
+                                                                "prefix",
+                                                                Solar.context()
+                                                                        .configManager
+                                                                        .languageRecord()
+                                                                        .prefix())));
                                     }
 
                                     iterator.remove();

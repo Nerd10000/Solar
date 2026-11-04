@@ -5,7 +5,6 @@ import dragon.me.solar.database.models.kits.KitEditingSession;
 import dragon.me.solar.database.models.kits.KitLayout;
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.utils.InventoryUtils;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.IOException;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -15,7 +14,6 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
-@Obfuscate
 public class KitSaveArg {
 
     private final KitCommandContext kitContext;
@@ -41,7 +39,10 @@ public class KitSaveArg {
             return;
         }
 
-        if (!kitContext.kitService().getEditingSessions().containsKey(p.getUniqueId())) return; // TODO
+        if (!kitContext.kitService().getEditingSessions().containsKey(p.getUniqueId())) {
+            kitContext.send(p, kitContext.messages().language().playerNotEditingAnyKit());
+            return;
+        }
 
         KitEditingSession session = kitContext.kitService().getEditingSession(p.getUniqueId());
 
@@ -69,8 +70,8 @@ public class KitSaveArg {
             kitLayout.setOffhand(
                     InventoryUtils.serialize(new ItemStack[] {p.getInventory().getItemInOffHand()}));
 
-            Solar.databaseManager.removeLayout(p.getUniqueId(), kitId);
-            Solar.databaseManager.updateLayout(kitLayout);
+            Solar.context().databaseManager.removeLayout(p.getUniqueId(), kitId);
+            Solar.context().databaseManager.updateLayout(kitLayout);
 
             p.getInventory().clear();
 

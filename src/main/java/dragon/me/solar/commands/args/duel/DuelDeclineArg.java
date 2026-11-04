@@ -3,14 +3,12 @@ package dragon.me.solar.commands.args.duel;
 import dragon.me.solar.Solar;
 import dragon.me.solar.duel.DuelInviteManager;
 import dragon.me.solar.messages.MessageService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 
-@Obfuscate
 public class DuelDeclineArg {
     private final DuelInviteManager duelInviteManager;
     private final MessageService messages;

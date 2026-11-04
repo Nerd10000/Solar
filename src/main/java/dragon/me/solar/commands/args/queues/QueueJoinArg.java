@@ -2,14 +2,12 @@ package dragon.me.solar.commands.args.queues;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.queue.InMemoryQueue;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 
-@Obfuscate
 public class QueueJoinArg {
 
     private final QueueCommandContext context;
@@ -39,12 +37,11 @@ public class QueueJoinArg {
             return;
         } else if (!inMemoryQueue.isEnabled) {
             context.send(p, context.messages().language().queueNotExists(), Placeholder.parsed("queue", queue));
-            return; // TODO: Make a new message for it!
+            return;
         }
 
         context.send(p, context.messages().language().joinedQueue(), Placeholder.parsed("queue", queue));
 
-        // TODO: Add queue service logic here!
         context.queueService().joinQueue(p.getUniqueId(), inMemoryQueue.name);
     }
 }

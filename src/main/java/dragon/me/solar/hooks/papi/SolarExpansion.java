@@ -5,7 +5,6 @@ import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.party.InMemoryParty;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
@@ -16,7 +15,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-@Obfuscate
 public class SolarExpansion extends PlaceholderExpansion {
 
     private final Solar instance;
@@ -205,6 +203,18 @@ public class SolarExpansion extends PlaceholderExpansion {
                 }
 
                 return "null";
+            case "score":
+                if (match != null) {
+                    return getScore(player);
+                }
+                return "0";
+
+            case "opponent_score":
+                if (match != null) {
+                    return getOpponentScore(player);
+                }
+                return getOpponentScore(player);
+
             case "opponents":
                 if (match != null) {
 
@@ -261,6 +271,78 @@ public class SolarExpansion extends PlaceholderExpansion {
         return null;
     }
 
+    private String getScore(Player p) {
+        if (!Solar.context().matchManager.isPlayerInAMatch(p.getUniqueId())) {
+
+            return "0";
+        }
+
+        InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
+
+        InMemoryTeam team = match.getTeamByMember(p.getUniqueId());
+
+        if (match.getSpectatorList().contains(p.getUniqueId())) {
+
+            if (match.isFFA()) {
+                return "0";
+            }
+
+            InMemoryTeam team1 = match.getTeamList().get(0);
+            // InMemoryTeam team2 = match.getTeamList().get(1);
+
+            return String.valueOf(team1.getRoundWins());
+        }
+
+        if (team == null) return "0";
+
+        return String.valueOf(team.getRoundWins());
+    }
+
+    private String getOpponentScore(Player p) {
+        if (!Solar.context().matchManager.isPlayerInAMatch(p.getUniqueId())) {
+            return "0";
+        }
+
+        InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
+
+        InMemoryTeam team = match.getTeamByMember(p.getUniqueId());
+
+        if (match.getSpectatorList().contains(p.getUniqueId())) {
+
+            if (match.isFFA()) {
+                return String.valueOf(match.getTeamList().stream()
+                        .filter(t -> !t.equals(team))
+                        .mapToInt(InMemoryTeam::getRoundWins)
+                        .max()
+                        .orElse(0));
+            }
+
+            InMemoryTeam team2 = match.getTeamList().get(1);
+
+            return String.valueOf(team2.getRoundWins());
+        }
+
+        if (team == null) return "0";
+
+        if (match.isFFA()) {
+
+            return String.valueOf(match.getTeamList().stream()
+                    .filter(t -> !t.equals(team))
+                    .mapToInt(InMemoryTeam::getRoundWins)
+                    .max()
+                    .orElse(0));
+        }
+
+        InMemoryTeam opponentTeam = match.getTeamList().stream()
+                .filter(t -> !t.equals(team))
+                .findFirst()
+                .orElse(null);
+
+        if (opponentTeam == null) return "0";
+
+        return String.valueOf(opponentTeam.getRoundWins());
+    }
+
     // Is in queue placeholder
     private String handleIsInQueue(Player player, String queue, OfflinePlayer target) {
 
@@ -269,7 +351,7 @@ public class SolarExpansion extends PlaceholderExpansion {
         // All queues
         if ("*".equals(queue)) {
 
-            for (var queueManager : Solar.queueManager.queueManagerMap.values()) {
+            for (var queueManager : Solar.context().queueManager.queueManagerMap.values()) {
                 if (queueManager.queue.contains(uuid)) {
                     return "true";
                 }
@@ -281,7 +363,7 @@ public class SolarExpansion extends PlaceholderExpansion {
         // Specific queue
         if (queue != null && !queue.isBlank()) {
 
-            var queueManager = Solar.queueManager.queueManagerMap.get(queue);
+            var queueManager = Solar.context().queueManager.queueManagerMap.get(queue);
 
             if (queueManager == null) {
                 return "false";
@@ -302,9 +384,9 @@ public class SolarExpansion extends PlaceholderExpansion {
         if ("*".equals(queue)) {
             int sum = 0;
 
-            for (String s : Solar.queueManager.queueManagerMap.keySet()) {
+            for (String s : Solar.context().queueManager.queueManagerMap.keySet()) {
 
-                sum += Solar.queueManager.get(s).queue.size();
+                sum += Solar.context().queueManager.get(s).queue.size();
             }
 
             return String.valueOf(sum);
@@ -313,7 +395,7 @@ public class SolarExpansion extends PlaceholderExpansion {
         // Specific kit
         if (queue != null && !queue.isBlank()) {
 
-            int queueSize = Solar.queueManager.get(queue).queue.size();
+            int queueSize = Solar.context().queueManager.get(queue).queue.size();
 
             return String.valueOf(queueSize);
         }
@@ -358,18 +440,19 @@ public class SolarExpansion extends PlaceholderExpansion {
             for (String kitId : Solar.context().kitManager.getKits().keySet()) {
                 sum += Solar.context().cache.getLosses(uuid, kitId);
             }
-            instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ", sum=" + sum);
+            //            instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ",
+            // sum=" + sum);
             return String.valueOf(sum);
         }
 
         // Specific kit
         if (kit != null && !kit.isBlank()) {
-            instance.getLogger()
-                    .info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ", wins="
-                            + Solar.context().cache.getWins(uuid, kit));
+            //            instance.getLogger()
+            //                    .info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ", wins="
+            //                            + Solar.context().cache.getWins(uuid, kit));
             return String.valueOf(Solar.context().cache.getLosses(uuid, kit));
         }
-        instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName());
+        // instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName());
         return null;
     }
 
@@ -382,11 +465,12 @@ public class SolarExpansion extends PlaceholderExpansion {
         if ("*".equals(queue)) {
             int sum = 0;
 
-            for (String queueId : Solar.queueManager.queueManagerMap.keySet()) {
+            for (String queueId : Solar.context().queueManager.queueManagerMap.keySet()) {
                 sum += Solar.context().cache.getElo(uuid, queueId);
             }
 
-            return String.valueOf(sum / Solar.queueManager.queueManagerMap.size());
+            return String.valueOf(
+                    sum / Solar.context().queueManager.queueManagerMap.size());
         }
 
         // Specific kit
@@ -406,9 +490,16 @@ public class SolarExpansion extends PlaceholderExpansion {
             int wins = 0;
             int losses = 0;
 
-            for (String queueId : Solar.queueManager.queueManagerMap.keySet()) {
-                wins += Solar.context().cache.getWins(uuid, queueId);
-                losses += Solar.context().cache.getLosses(uuid, queueId);
+            for (String queueId : Solar.context().queueManager.queueManagerMap.keySet()) {
+                int queueWins = Solar.context().cache.getWins(uuid, queueId);
+                int queueLosses = Solar.context().cache.getLosses(uuid, queueId);
+
+                //                Solar.instance().getLogger().info(
+                //                        queueId + " -> " + queueWins + "W / " + queueLosses + "L"
+                //                );
+
+                wins += queueWins;
+                losses += queueLosses;
             }
 
             int games = wins + losses;

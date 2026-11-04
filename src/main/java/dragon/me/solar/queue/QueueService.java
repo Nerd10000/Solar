@@ -47,7 +47,7 @@ public class QueueService {
         Player player = Bukkit.getPlayer(playerId);
         if (player != null) {
 
-            Solar.queueActionbarService.startActionbar(player, queue);
+            Solar.context().queueActionbarService.startActionbar(player, queue);
         }
         startMatch(Bukkit.getPlayer(playerId), queue);
     }
@@ -65,7 +65,7 @@ public class QueueService {
         Player player = Bukkit.getPlayer(playerId);
         if (player != null) {
 
-            Solar.queueActionbarService.stopActionbar(player, queue);
+            Solar.context().queueActionbarService.stopActionbar(player, queue);
         }
     }
 
@@ -73,7 +73,7 @@ public class QueueService {
 
         for (Map.Entry<String, InMemoryQueue> entry : queueManager.queueManagerMap.entrySet()) {
             entry.getValue().leave(playerId);
-            Solar.queueActionbarService.stopActionbar(Bukkit.getPlayer(playerId), entry.getValue());
+            Solar.context().queueActionbarService.stopActionbar(Bukkit.getPlayer(playerId), entry.getValue());
         }
     }
 
@@ -110,14 +110,20 @@ public class QueueService {
                 Player bukkitPlayer = Bukkit.getPlayer(player);
 
                 if (bukkitPlayer != null) {
-                    Solar.messageService.sendTitle(
-                            bukkitPlayer,
-                            Solar.messageService.language().matchFound(),
-                            Solar.messageService.language().matchFoundSubtitle());
+                    Solar.context()
+                            .messageService
+                            .sendTitle(
+                                    bukkitPlayer,
+                                    Solar.context().messageService.language().matchFound(),
+                                    Solar.context().messageService.language().matchFoundSubtitle());
 
                     SoundUtils.playConfiguredSound(
                             bukkitPlayer,
-                            Solar.configManager.settingsRecord().soundRecords().matchFound(),
+                            Solar.context()
+                                    .configManager
+                                    .settingsRecord()
+                                    .soundRecords()
+                                    .matchFound(),
                             Sound.ENTITY_PLAYER_LEVELUP);
                 }
             });
@@ -131,15 +137,17 @@ public class QueueService {
                             .collect(Collectors.toCollection(ArrayList::new)),
                     queue.kitId);
 
-            int slot = Solar.gridManager.allocate();
+            int slot = Solar.context().gridManager.allocate();
 
             if (slot < 0) {
-                Solar.instance.getLogger().warning("Failed to start a queue match: no available grid!");
+                Solar.instance().getLogger().warning("Failed to start a queue match: no available grid!");
                 return;
             }
 
-            match.setArenaName(
-                    Solar.arenaManager.resolveArenaName(match.getArenaName(), Solar.kitManager.getKit(match.getKit())));
+            match.setArenaName(Solar.context()
+                    .arenaManager
+                    .resolveArenaName(
+                            match.getArenaName(), Solar.context().kitManager.getKit(match.getKit())));
             match.setGridSlot(slot);
 
             matchService.startMatch(match, false, queue);
@@ -151,7 +159,7 @@ public class QueueService {
 
                 if (player == null) continue;
 
-                Solar.queueActionbarService.stopActionbar(player, queue);
+                Solar.context().queueActionbarService.stopActionbar(player, queue);
             }
         }
     }

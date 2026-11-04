@@ -7,12 +7,10 @@ import dragon.me.solar.database.models.PlayerStat;
 import dragon.me.solar.database.models.StatKey;
 import dragon.me.solar.database.models.queue.QueueKey;
 import dragon.me.solar.database.models.queue.QueueStat;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
-@Obfuscate
 public class PlayerCache {
 
     private final AsyncLoadingCache<StatKey, PlayerStat> statCache;
@@ -20,7 +18,8 @@ public class PlayerCache {
 
     public PlayerCache() {
 
-        this.statCache = Caffeine.newBuilder().maximumSize(10_000).buildAsync((key, executor) -> Solar.databaseManager
+        this.statCache = Caffeine.newBuilder().maximumSize(10_000).buildAsync((key, executor) -> Solar.context()
+                .databaseManager
                 .getStatById(key.uuid(), key.kit())
                 .thenApply(stat -> {
                     if (stat == null) {
@@ -33,7 +32,8 @@ public class PlayerCache {
                     return stat;
                 }));
 
-        this.queueCache = Caffeine.newBuilder().maximumSize(10_000).buildAsync((key, executor) -> Solar.databaseManager
+        this.queueCache = Caffeine.newBuilder().maximumSize(10_000).buildAsync((key, executor) -> Solar.context()
+                .databaseManager
                 .getQueueStat(key.uuid(), key.queue())
                 .thenApply(queue -> {
                     if (queue == null) {
@@ -41,7 +41,8 @@ public class PlayerCache {
 
                         queue.setUuid(key.uuid().toString());
                         queue.setQueueId(key.queue());
-                        queue.setElo(Solar.configManager
+                        queue.setElo(Solar.context()
+                                .configManager
                                 .settingsRecord()
                                 .ratingSettings()
                                 .defaultElo());
@@ -83,16 +84,13 @@ public class PlayerCache {
 
         QueueStat stat = queueCache.synchronous().get(key);
 
-        Solar.instance
-                .getLogger()
-                .info("[ELO DEBUG] uuid=" + uuid
-                        + " queue=" + queue
-                        + " stat=" + stat
-                        + " elo=" + (stat != null ? stat.getElo() : "NULL"));
-
         return stat != null
                 ? stat.getElo()
-                : Solar.configManager.settingsRecord().ratingSettings().defaultElo();
+                : Solar.context()
+                        .configManager
+                        .settingsRecord()
+                        .ratingSettings()
+                        .defaultElo();
     }
 
     public int getWins(UUID uuid, String kit) {

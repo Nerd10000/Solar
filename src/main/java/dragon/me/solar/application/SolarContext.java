@@ -19,76 +19,79 @@ import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.party.PartyManager;
 import dragon.me.solar.party.PartyService;
 import dragon.me.solar.party.invite.PartyInviteManager;
+import dragon.me.solar.queue.QueueActionbarService;
+import dragon.me.solar.queue.QueueManager;
+import dragon.me.solar.queue.QueueService;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 
 public final class SolarContext {
+
+    public final MiniMessage miniMessage;
+
+    // Configuration
     public final ConfigManager configManager;
+
+    // Arena
     public final ArenaManager arenaManager;
     public final GridManager gridManager;
+
+    // Kits
     public final KitManager kitManager;
     public final KitService kitService;
-    public final DuelInviteManager duelInviteManager;
+
+    // Matches
     public final MatchManager matchManager;
-    public final MessageService messageService;
-    public final CompatibilityChecker compatibilityChecker;
+    public final MatchService matchService;
+
+    // Queues
+    public final QueueManager queueManager;
+    public final QueueService queueService;
+    public final QueueActionbarService queueActionbarService;
+
+    // Parties
     public final PartyInviteManager partyInviteManager;
     public final PartyManager partyManager;
     public final PartyService partyService;
+
+    // Duels
+    public final DuelInviteManager duelInviteManager;
+
+    // Database
     public final DatabaseManager databaseManager;
     public final PlayerCache cache;
-    public final MatchService matchService;
 
-    private SolarContext(
-            ConfigManager configManager,
-            ArenaManager arenaManager,
-            GridManager gridManager,
-            KitManager kitManager,
-            KitService kitService,
-            DuelInviteManager duelInviteManager,
-            MatchManager matchManager,
-            MessageService messageService,
-            CompatibilityChecker compatibilityChecker,
-            PartyInviteManager partyInviteManager,
-            PartyManager partyManager,
-            PartyService partyService,
-            DatabaseManager databaseManager,
-            PlayerCache cache,
-            MatchService matchService) {
-        this.configManager = configManager;
-        this.arenaManager = arenaManager;
-        this.gridManager = gridManager;
-        this.kitManager = kitManager;
-        this.kitService = kitService;
-        this.duelInviteManager = duelInviteManager;
-        this.matchManager = matchManager;
-        this.messageService = messageService;
-        this.compatibilityChecker = compatibilityChecker;
-        this.partyInviteManager = partyInviteManager;
-        this.partyManager = partyManager;
-        this.partyService = partyService;
-        this.databaseManager = databaseManager;
-        this.cache = cache;
-        this.matchService = matchService;
-    }
+    // Other services
+    public final MessageService messageService;
+    public final CompatibilityChecker compatibilityChecker;
 
-    public static SolarContext create(Solar plugin) {
-        ConfigManager configManager = new ConfigManager(plugin);
-        MessageService messageService = new MessageService(configManager, Solar.miniMessage);
-        GridManager gridManager = new GridManager(configManager);
-        ArenaManager arenaManager = new ArenaManager();
-        KitManager kitManager = new KitManager();
-        KitService kitService = new KitService(kitManager);
-        DuelInviteManager duelInviteManager = new DuelInviteManager();
-        MatchManager matchManager = new MatchManager();
-        CompatibilityChecker compatibilityChecker = new CompatibilityChecker(plugin);
-        PartyInviteManager partyInviteManager = new PartyInviteManager();
-        PartyManager partyManager = new PartyManager();
-        PartyService partyService = new PartyService(partyManager);
-        DatabaseManager databaseManager = new DatabaseManager("solar.db");
-        PlayerCache cache = new PlayerCache();
+    private SolarContext(Solar plugin) {
+        this.miniMessage = MiniMessage.miniMessage();
+
+        // Configuration
+        this.configManager = new ConfigManager(plugin);
+        this.messageService = new MessageService(configManager, miniMessage);
+
+        // Arena
+        this.gridManager = new GridManager(configManager);
+        this.arenaManager = new ArenaManager();
+
+        // Kits
+        this.kitManager = new KitManager();
+        this.kitService = new KitService(kitManager);
+
+        // Duels
+        this.duelInviteManager = new DuelInviteManager();
+
+        // Matches
+        this.matchManager = new MatchManager();
+
         MatchPlayerStateService playerStateService = new MatchPlayerStateService(plugin, configManager);
+
         MatchAnnouncementService announcementService = new MatchAnnouncementService(configManager, messageService);
+
         MatchCountdownService countdownService = new MatchCountdownService(plugin, configManager, messageService);
-        MatchService matchService = new MatchService(
+
+        this.matchService = new MatchService(
                 matchManager,
                 gridManager,
                 configManager,
@@ -99,21 +102,26 @@ public final class SolarContext {
                 countdownService,
                 arenaManager);
 
-        return new SolarContext(
-                configManager,
-                arenaManager,
-                gridManager,
-                kitManager,
-                kitService,
-                duelInviteManager,
-                matchManager,
-                messageService,
-                compatibilityChecker,
-                partyInviteManager,
-                partyManager,
-                partyService,
-                databaseManager,
-                cache,
-                matchService);
+        // Queues
+        this.queueManager = new QueueManager();
+        this.queueService = new QueueService(queueManager, matchService);
+        this.queueActionbarService = new QueueActionbarService(queueService, configManager, messageService);
+
+        // Parties
+        this.partyInviteManager = new PartyInviteManager();
+        this.partyManager = new PartyManager();
+        this.partyService = new PartyService(partyManager);
+
+        // Database
+        this.databaseManager =
+                new DatabaseManager("solar.db", configManager.settingsRecord().databaseConfig());
+        this.cache = new PlayerCache();
+
+        // Compatibility
+        this.compatibilityChecker = new CompatibilityChecker(plugin);
+    }
+
+    public static SolarContext create(Solar plugin) {
+        return new SolarContext(plugin);
     }
 }

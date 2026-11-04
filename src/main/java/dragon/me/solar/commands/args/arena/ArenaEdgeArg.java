@@ -3,7 +3,6 @@ package dragon.me.solar.commands.args.arena;
 import dragon.me.solar.Solar;
 import dragon.me.solar.arena.InMemoryArena;
 import dragon.me.solar.messages.MessageService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -12,7 +11,6 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
-@Obfuscate
 public class ArenaEdgeArg {
     private final MessageService messages;
 
@@ -20,7 +18,7 @@ public class ArenaEdgeArg {
         this.messages = messages;
     }
 
-    @Command("arenas setEdge <name> <number>")
+    @Command("arenas set-edge <name> <number>")
     @Permission("solar.arena.manage.setedge")
     public void setEdge(
             CommandSourceStack stack,
@@ -31,7 +29,7 @@ public class ArenaEdgeArg {
             return;
         }
 
-        InMemoryArena arena = Solar.arenaManager.getArena(name);
+        InMemoryArena arena = Solar.context().arenaManager.getArena(name);
         if (arena == null) {
             messages.send(player, messages.language().arenaNotFound());
             return;

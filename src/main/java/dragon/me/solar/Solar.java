@@ -3,237 +3,197 @@ package dragon.me.solar;
 import dragon.me.solar.api.SolarAPI;
 import dragon.me.solar.application.AntiPiracy;
 import dragon.me.solar.application.SolarContext;
-import dragon.me.solar.arena.ArenaManager;
 import dragon.me.solar.arena.DupeArenaGenerator;
-import dragon.me.solar.arena.GridManager;
 import dragon.me.solar.commands.*;
-import dragon.me.solar.commands.args.arena.ArenaCreateArg;
-import dragon.me.solar.commands.args.arena.ArenaEdgeArg;
-import dragon.me.solar.commands.args.arena.ArenaFinalizeArg;
-import dragon.me.solar.commands.args.arena.ArenaSpawnArg;
+import dragon.me.solar.commands.args.arena.*;
 import dragon.me.solar.commands.args.duel.DuelAcceptArg;
 import dragon.me.solar.commands.args.duel.DuelDeclineArg;
 import dragon.me.solar.commands.args.duel.DuelRequestArg;
 import dragon.me.solar.commands.args.kit.*;
 import dragon.me.solar.commands.args.party.*;
 import dragon.me.solar.commands.args.queues.*;
-import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.configs.records.ArenaRecord;
 import dragon.me.solar.configs.records.KitRecord;
 import dragon.me.solar.configs.records.QueueRecord;
-import dragon.me.solar.database.DatabaseManager;
-import dragon.me.solar.database.PlayerCache;
-import dragon.me.solar.duel.DuelInviteManager;
 import dragon.me.solar.hooks.Compatibilities;
-import dragon.me.solar.hooks.CompatibilityChecker;
 import dragon.me.solar.hooks.api.SolarApiImpl;
 import dragon.me.solar.hooks.intave.IntavePunishmentListener;
 import dragon.me.solar.hooks.papi.SolarExpansion;
-import dragon.me.solar.hooks.skript.SolarAddon;
-import dragon.me.solar.kit.KitManager;
-import dragon.me.solar.kit.KitService;
 import dragon.me.solar.listeners.*;
 import dragon.me.solar.match.InMemoryMatch;
-import dragon.me.solar.match.MatchManager;
-import dragon.me.solar.match.MatchService;
-import dragon.me.solar.messages.MessageService;
-import dragon.me.solar.party.PartyManager;
-import dragon.me.solar.party.PartyService;
-import dragon.me.solar.party.invite.PartyInviteManager;
-import dragon.me.solar.queue.QueueActionbarService;
-import dragon.me.solar.queue.QueueManager;
-import dragon.me.solar.queue.QueueService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.*;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
 
-@Obfuscate
 public final class Solar extends JavaPlugin {
 
-    public static Solar instance;
-    private static SolarContext context;
-    private static @NonNull PaperCommandManager<CommandSourceStack> commandManager;
-    public static ConfigManager configManager;
-    public static ArenaManager arenaManager;
-    public static KitManager kitManager;
-    public static KitService kitService;
-    public static DuelInviteManager duelInviteManager;
-    public static MatchManager matchManager;
-    public static final MiniMessage miniMessage = MiniMessage.miniMessage();
-    public static MessageService messageService;
-    public static CompatibilityChecker compatibilityChecker;
-    public static GridManager gridManager;
-    public static PartyInviteManager partyInviteManager;
-    public static PartyManager partyManager;
-    public static PartyService partyService;
-    public static DatabaseManager databaseManager;
-    public static PlayerCache cache;
-    public static QueueManager queueManager;
+    private static Solar instance;
 
-    public static MatchService matchService;
+    private SolarContext context;
+    private PaperCommandManager<CommandSourceStack> commandManager;
+    private static SolarAPI solarAPI;
     public static boolean MAINTENANCE_MODE = false;
 
-    public static QueueActionbarService queueActionbarService;
-    public static QueueService queueService;
-
-    public static SolarAPI solarAPI;
+    public static Solar instance() {
+        return instance;
+    }
 
     public static SolarContext context() {
-        return context;
+        if (instance == null || instance.context == null) {
+            throw new IllegalStateException("Solar has not been initialized yet.");
+        }
+
+        return instance.context;
     }
 
     @Override
     public void onEnable() {
-        // Plugin startup logic
-
         instance = this;
         context = SolarContext.create(this);
 
-        AntiPiracy.check(false);
-
-        configManager = context.configManager;
-        arenaManager = context.arenaManager;
-        gridManager = context.gridManager;
-        kitManager = context.kitManager;
-        kitService = context.kitService;
-        duelInviteManager = context.duelInviteManager;
-        matchManager = context.matchManager;
-        messageService = context.messageService;
-        compatibilityChecker = context.compatibilityChecker;
-        partyInviteManager = context.partyInviteManager;
-        partyManager = context.partyManager;
-        partyService = context.partyService;
-        databaseManager = context.databaseManager;
-        cache = context.cache;
-        matchService = context.matchService;
+        AntiPiracy.check(true);
 
         commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
-                .buildOnEnable(instance);
+                .buildOnEnable(this);
 
-        duelInviteManager.expireTimer();
-        partyInviteManager.expireTimer();
-        queueManager = new QueueManager(); // TODO: Move it to context
-        queueService = new QueueService(queueManager, matchService); // Todo: Move it to context
-
-        queueActionbarService = new QueueActionbarService(queueService, configManager, messageService);
+        context.duelInviteManager.expireTimer();
+        context.partyInviteManager.expireTimer();
 
         setupDupeWorld();
-
         setupSchemFolder();
-
-        arenaManager.load(configManager.arenasRecord());
-
-        this.getLogger()
-                .info("Loaded in " + configManager.arenasRecord().arenas().size() + " arena(s)!");
-
-        for (Map.Entry<String, ArenaRecord> entry :
-                configManager.arenasRecord().arenas().entrySet()) {
-            this.getLogger().info(" - " + entry.getKey());
-        }
-
-        kitManager.load(configManager.kitsRecord());
-
-        this.getLogger().info("Loaded in " + configManager.kitsRecord().kits().size() + " kit(s)!");
-
-        for (Map.Entry<String, KitRecord> entry :
-                configManager.kitsRecord().kits().entrySet()) {
-            this.getLogger().info(" - " + entry.getKey());
-        }
-        queueManager.load(configManager.queuesRecord());
-
-        this.getLogger()
-                .info("Loaded in " + configManager.queuesRecord().queues().size() + " queue(s)!");
-        for (Map.Entry<String, QueueRecord> entry :
-                configManager.queuesRecord().queues().entrySet()) {
-            this.getLogger().info(" - " + entry.getKey());
-        }
+        loadComponents();
 
         registerCommands();
         registerListeners();
 
-        if (compatibilityChecker.isCompatibleWith(Compatibilities.PAPI)) {
-
+        if (context.compatibilityChecker.isCompatibleWith(Compatibilities.PAPI)) {
             new SolarExpansion(this).register();
         }
 
-        if (compatibilityChecker.isCompatibleWith(Compatibilities.SKRIPT)) {
-            SolarAddon.register();
-        }
-
-        queueActionbarService.tick();
+        context.queueActionbarService.tick();
 
         solarAPI = new SolarApiImpl();
-
         Bukkit.getServicesManager().register(SolarAPI.class, solarAPI, this, ServicePriority.Normal);
     }
 
     @Override
     public void onDisable() {
-        List<InMemoryMatch> matches = matchManager.getMatchList();
+        if (context == null) {
+            return;
+        }
+
+        List<InMemoryMatch> matches = context.matchManager.getMatchList();
 
         if (!matches.isEmpty()) {
             getLogger().warning("The server is shutting down while " + matches.size() + " match(es) are active.");
             getLogger().warning("Active matches will be terminated.");
-
             getLogger()
-                    .warning("For planned maintenance, use '/solar maintenance' to prevent new"
-                            + " matches from starting.");
+                    .warning("For planned maintenance, use '/solar maintenance' to prevent new matches from starting.");
             getLogger().warning("Allow ongoing matches to finish before restarting the server.");
             getLogger().warning("Maintenance mode is disabled by default after a server restart.");
         }
 
         for (InMemoryMatch match : matches) {
-            matchService.terminate(match);
+            context.matchService.terminate(match);
         }
 
         cleanup();
+
+        if (solarAPI != null) {
+            Bukkit.getServicesManager().unregister(SolarAPI.class, solarAPI);
+        }
+
+        instance = null;
     }
 
-    public void registerCommands() {
+    private void loadComponents() {
+        context.arenaManager.load(context.configManager.arenasRecord());
+
+        getLogger()
+                .info("Loaded in "
+                        + context.configManager.arenasRecord().arenas().size() + " arena(s)!");
+        for (Map.Entry<String, ArenaRecord> entry :
+                context.configManager.arenasRecord().arenas().entrySet()) {
+            getLogger().info(" - " + entry.getKey());
+        }
+
+        context.kitManager.load(context.configManager.kitsRecord());
+
+        getLogger()
+                .info("Loaded in " + context.configManager.kitsRecord().kits().size() + " kit(s)!");
+        for (Map.Entry<String, KitRecord> entry :
+                context.configManager.kitsRecord().kits().entrySet()) {
+            getLogger().info(" - " + entry.getKey());
+        }
+
+        context.queueManager.load(context.configManager.queuesRecord());
+
+        getLogger()
+                .info("Loaded in "
+                        + context.configManager.queuesRecord().queues().size() + " queue(s)!");
+        for (Map.Entry<String, QueueRecord> entry :
+                context.configManager.queuesRecord().queues().entrySet()) {
+            getLogger().info(" - " + entry.getKey());
+        }
+    }
+
+    private void registerCommands() {
         AnnotationParser<CommandSourceStack> parser = new AnnotationParser<>(commandManager, CommandSourceStack.class);
-        PartyCommandContext partyCommandContext =
-                new PartyCommandContext(partyManager, partyInviteManager, configManager, miniMessage, messageService);
-        KitCommandContext kitCommandContext =
-                new KitCommandContext(kitManager, kitService, configManager, messageService);
 
-        QueueCommandContext queueCommandContext =
-                new QueueCommandContext(queueManager, kitService, configManager, messageService, queueService);
+        PartyCommandContext partyCommandContext = new PartyCommandContext(
+                context.partyManager,
+                context.partyInviteManager,
+                context.configManager,
+                context.miniMessage,
+                context.messageService);
 
-        boolean shouldBeNamespaced = configManager.settingsRecord().useNamespacedCommands();
+        KitCommandContext kitCommandContext = new KitCommandContext(
+                context.kitManager, context.kitService, context.configManager, context.messageService);
+
+        QueueCommandContext queueCommandContext = new QueueCommandContext(
+                context.queueManager,
+                context.kitService,
+                context.configManager,
+                context.messageService,
+                context.queueService);
 
         parser.parse(
                 new PingCommand(),
-                new ArenaCommand(arenaManager, configManager, miniMessage),
-                new ArenaCreateArg(messageService),
-                new ArenaEdgeArg(messageService),
-                new ArenaSpawnArg(messageService),
-                new ArenaFinalizeArg(messageService),
-                new KitCommand(kitManager),
+                new ArenaCommand(context.arenaManager, context.configManager, context.miniMessage),
+                new ArenaCreateArg(context.messageService),
+                new ArenaEdgeArg(context.messageService),
+                new ArenaSpawnArg(context.messageService),
+                new ArenaFinalizeArg(context.messageService),
+                new ArenaSetCenterArg(context.messageService),
+                new KitCommand(context.kitManager),
                 new KitCreateArg(kitCommandContext),
                 new KitSetItemsArg(kitCommandContext),
                 new KitSetEffectsArg(kitCommandContext),
                 new KitFinalizeArg(kitCommandContext),
                 new KitGiveArg(kitCommandContext),
                 new KitSetFlagsArg(kitCommandContext),
-                new DuelCommand(arenaManager, kitManager),
-                new DuelRequestArg(kitManager, duelInviteManager, messageService),
-                new DuelAcceptArg(instance, arenaManager, gridManager, duelInviteManager, matchService, messageService),
-                new DuelDeclineArg(duelInviteManager, messageService),
-                new SolarCommand(configManager, miniMessage),
+                new DuelCommand(context.arenaManager, context.kitManager),
+                new DuelRequestArg(context.kitManager, context.duelInviteManager, context.messageService),
+                new DuelAcceptArg(
+                        this,
+                        context.arenaManager,
+                        context.gridManager,
+                        context.duelInviteManager,
+                        context.matchService,
+                        context.messageService),
+                new DuelDeclineArg(context.duelInviteManager, context.messageService),
+                new SolarCommand(context.configManager, context.miniMessage),
                 new SpectateCommand(),
-                new PartyCommand(configManager, miniMessage),
+                new PartyCommand(context.configManager, context.miniMessage),
                 new PartyCreateArg(partyCommandContext),
                 new PartyLeaveArg(partyCommandContext),
                 new PartyDisbandArg(partyCommandContext),
@@ -245,13 +205,13 @@ public final class Solar extends JavaPlugin {
                 new PartyKickArg(partyCommandContext),
                 new PartyBroadcastArg(partyCommandContext),
                 new PartyStartArg(
-                        partyManager,
-                        partyService,
-                        kitManager,
-                        arenaManager,
-                        gridManager,
-                        matchService,
-                        messageService),
+                        context.partyManager,
+                        context.partyService,
+                        context.kitManager,
+                        context.arenaManager,
+                        context.gridManager,
+                        context.matchService,
+                        context.messageService),
                 new QueueCommand(queueCommandContext),
                 new QueueCreateArg(queueCommandContext),
                 new QueueSetFlags(queueCommandContext),
@@ -264,76 +224,98 @@ public final class Solar extends JavaPlugin {
                 new KitResetArg(kitCommandContext));
     }
 
-    public void registerListeners() {
-        getServer()
-                .getPluginManager()
-                .registerEvents(new PlayerDeathEventListener(matchService, matchManager, miniMessage), this);
+    private void registerListeners() {
         getServer()
                 .getPluginManager()
                 .registerEvents(
-                        new PlayerQuitEventListener(matchManager, matchService, partyManager, messageService), this);
-        /// getServer().getPluginManager().registerEvents(new PlayerItemUseListener(matchManager, kitManager), this);
-        getServer().getPluginManager().registerEvents(new BlockBreakAndPlaceListener(matchManager, kitManager), this);
-        getServer().getPluginManager().registerEvents(new PlayerPickupItemListener(matchManager), this);
-        getServer().getPluginManager().registerEvents(new PlayerDropItemListener(matchManager, kitManager), this);
-        getServer().getPluginManager().registerEvents(new PlayerMovementListener(matchManager, kitManager), this);
-        getServer().getPluginManager().registerEvents(new PlayerJoinListener(configManager, databaseManager), this);
+                        new PlayerDeathEventListener(context.matchService, context.matchManager, context.miniMessage),
+                        this);
+
         getServer()
                 .getPluginManager()
-                .registerEvents(new PlayerCommandSendEventListener(configManager, messageService), this);
+                .registerEvents(
+                        new PlayerQuitEventListener(
+                                context.matchManager,
+                                context.matchService,
+                                context.partyManager,
+                                context.messageService),
+                        this);
 
-        if (compatibilityChecker.isCompatibleWith(Compatibilities.INTAVE)) {
+        getServer()
+                .getPluginManager()
+                .registerEvents(new BlockBreakAndPlaceListener(context.matchManager, context.kitManager), this);
+
+        getServer().getPluginManager().registerEvents(new PlayerPickupItemListener(context.matchManager), this);
+
+        getServer()
+                .getPluginManager()
+                .registerEvents(new PlayerDropItemListener(context.matchManager, context.kitManager), this);
+
+        getServer()
+                .getPluginManager()
+                .registerEvents(new PlayerMovementListener(context.matchManager, context.kitManager), this);
+
+        getServer()
+                .getPluginManager()
+                .registerEvents(new PlayerJoinListener(context.configManager, context.databaseManager), this);
+
+        getServer()
+                .getPluginManager()
+                .registerEvents(
+                        new PlayerCommandSendEventListener(context.configManager, context.messageService), this);
+
+        if (context.compatibilityChecker.isCompatibleWith(Compatibilities.INTAVE)) {
             getServer().getPluginManager().registerEvents(new IntavePunishmentListener(), this);
         }
     }
 
-    public void setupDupeWorld() {
+    private void setupDupeWorld() {
         World world = Bukkit.getWorld("arenas");
 
+        if (world != null) {
+            return;
+        }
+
+        WorldCreator creator = new WorldCreator("arenas");
+        creator.generator(new DupeArenaGenerator());
+        creator.environment(World.Environment.NORMAL);
+        creator.generateStructures(false);
+
+        world = Bukkit.createWorld(creator);
         if (world == null) {
-            WorldCreator creator = new WorldCreator("arenas");
-            creator.generator(new DupeArenaGenerator());
-            creator.environment(World.Environment.NORMAL);
+            getLogger().severe("Failed to create the 'arenas' world.");
+            return;
+        }
 
-            creator.generateStructures(false);
+        world.setGameRule(GameRules.ADVANCE_TIME, false);
+        world.setGameRule(GameRules.ADVANCE_WEATHER, false);
+        world.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
+        world.setGameRule(GameRules.LOCATOR_BAR, false);
+        world.setGameRule(GameRules.SPAWN_MOBS, false);
+        world.setGameRule(GameRules.SPAWN_MONSTERS, false);
+        world.setGameRule(GameRules.SPAWN_PATROLS, false);
+        world.setGameRule(GameRules.SPAWN_PHANTOMS, false);
+        world.setGameRule(GameRules.SPAWN_WARDENS, false);
+        world.setGameRule(GameRules.SPAWN_WANDERING_TRADERS, false);
+        world.setGameRule(GameRules.SPAWNER_BLOCKS_WORK, false);
+    }
 
-            world = Bukkit.createWorld(creator);
+    private void setupSchemFolder() {
+        Path schemPath = getDataPath().resolve("schem");
 
-            // This is useless as almost everytime the world will exist.
-            if (world == null) return;
-
-            world.setGameRule(GameRules.ADVANCE_TIME, false);
-            world.setGameRule(GameRules.ADVANCE_WEATHER, false);
-            world.setGameRule(GameRules.SHOW_ADVANCEMENT_MESSAGES, false);
-
-            world.setGameRule(GameRules.LOCATOR_BAR, false);
-            world.setGameRule(GameRules.SPAWN_MOBS, false);
-            world.setGameRule(GameRules.SPAWN_MONSTERS, false);
-            world.setGameRule(GameRules.SPAWN_PATROLS, false);
-            world.setGameRule(GameRules.SPAWN_PHANTOMS, false);
-            world.setGameRule(GameRules.SPAWN_WARDENS, false);
-            world.setGameRule(GameRules.SPAWN_WANDERING_TRADERS, false);
-            world.setGameRule(GameRules.SPAWNER_BLOCKS_WORK, false);
+        if (!schemPath.toFile().exists() && !schemPath.toFile().mkdirs()) {
+            getLogger().severe("Failed to create schematic directory: " + schemPath);
         }
     }
 
-    public void setupSchemFolder() {
-        Path dataPath = getDataPath();
-
-        File schem = new File(dataPath.toFile(), "schem");
-
-        if (!schem.exists()) {
-            schem.mkdir();
-        }
-    }
-
-    public void cleanup() {
+    private void cleanup() {
         World world = Bukkit.getWorld("arenas");
-        if (world == null) return;
+        if (world == null) {
+            return;
+        }
 
         File folder = world.getWorldFolder();
 
-        // Save + unload
         Bukkit.unloadWorld(world, false);
 
         if (deleteRecursively(folder)) {
@@ -354,6 +336,11 @@ public final class Solar extends JavaPlugin {
                 }
             }
         }
+
         return file.delete();
+    }
+
+    public static SolarAPI solarAPI() {
+        return solarAPI;
     }
 }

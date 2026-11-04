@@ -21,7 +21,6 @@ import com.sk89q.worldedit.world.block.BlockTypes;
 import dragon.me.solar.Solar;
 import dragon.me.solar.arena.InMemoryArena;
 import dragon.me.solar.configs.records.ArenaRecord;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
@@ -31,7 +30,6 @@ import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 
-@Obfuscate
 public class FaweHook {
 
     public static CompletableFuture<Void> createArenaSchematic(InMemoryArena arena, World world) {
@@ -66,7 +64,7 @@ public class FaweHook {
 
                 Operations.complete(copy);
 
-                File file = new File(Solar.instance.getDataFolder(), "schem/" + arena.name + ".schem");
+                File file = new File(Solar.instance().getDataFolder(), "schem/" + arena.name + ".schem");
 
                 file.getParentFile().mkdirs();
 
@@ -90,19 +88,20 @@ public class FaweHook {
     public static CompletableFuture<Boolean> pasteArena(String arenaName, BlockVector3 center) {
 
         return CompletableFuture.supplyAsync(() -> {
-            ArenaRecord arena = Solar.configManager.arenasRecord().arenas().get(arenaName);
+            ArenaRecord arena =
+                    Solar.context().configManager.arenasRecord().arenas().get(arenaName);
 
             if (arena == null) {
-                Solar.instance.getLogger().warning("Failed to paste arena: no such arena: " + arenaName);
+                Solar.instance().getLogger().warning("Failed to paste arena: no such arena: " + arenaName);
                 return false;
             }
 
-            File schematicFile = new File(Solar.instance.getDataFolder(), arena.schematicPath());
+            File schematicFile = new File(Solar.instance().getDataFolder(), arena.schematicPath());
 
             ClipboardFormat format = ClipboardFormats.findByAlias("sponge.3");
 
             if (format == null) {
-                Solar.instance.getLogger().warning("Could not find Sponge schematic format.");
+                Solar.instance().getLogger().warning("Could not find Sponge schematic format.");
                 return false;
             }
 
@@ -126,7 +125,7 @@ public class FaweHook {
                 return true;
 
             } catch (IOException | WorldEditException e) {
-                Solar.instance.getLogger().log(Level.SEVERE, "Failed to paste arena " + arenaName, e);
+                Solar.instance().getLogger().log(Level.SEVERE, "Failed to paste arena " + arenaName, e);
                 return false;
             }
         });
@@ -134,7 +133,8 @@ public class FaweHook {
 
     public static CompletableFuture<Void> clearArena(String arenaName, BlockVector3 center) {
         return CompletableFuture.runAsync(() -> {
-            ArenaRecord arena = Solar.configManager.arenasRecord().arenas().get(arenaName);
+            ArenaRecord arena =
+                    Solar.context().configManager.arenasRecord().arenas().get(arenaName);
             if (arena == null) {
                 return;
             }
@@ -163,13 +163,14 @@ public class FaweHook {
                         (com.sk89q.worldedit.regions.Region) region,
                         (com.sk89q.worldedit.world.block.BlockState) BlockTypes.AIR.getDefaultState());
             } catch (WorldEditException e) {
-                Solar.instance.getLogger().log(Level.SEVERE, "Failed to clear arena " + arenaName, e);
+                Solar.instance().getLogger().log(Level.SEVERE, "Failed to clear arena " + arenaName, e);
             }
         });
     }
 
     public static void clearArenaSync(String arenaName, BlockVector3 center) {
-        ArenaRecord arena = Solar.configManager.arenasRecord().arenas().get(arenaName);
+        ArenaRecord arena =
+                Solar.context().configManager.arenasRecord().arenas().get(arenaName);
         if (arena == null) {
             return;
         }
@@ -201,7 +202,7 @@ public class FaweHook {
             editSession.setBlocks((com.sk89q.worldedit.regions.Region) region, BlockTypes.AIR.getDefaultState());
             editSession.flushQueue();
         } catch (WorldEditException e) {
-            Solar.instance.getLogger().log(Level.SEVERE, "Failed to synchronously clear arena " + arenaName, e);
+            Solar.instance().getLogger().log(Level.SEVERE, "Failed to synchronously clear arena " + arenaName, e);
         }
     }
 }

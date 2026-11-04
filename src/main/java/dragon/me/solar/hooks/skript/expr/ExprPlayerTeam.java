@@ -25,7 +25,7 @@ public class ExprPlayerTeam extends SimpleExpression<Team> {
             return new Team[0];
         }
 
-        Optional<Match> match = Solar.solarAPI.getMatchAPI().getMatch(target.getUniqueId());
+        Optional<Match> match = Solar.solarAPI().getMatchAPI().getMatch(target.getUniqueId());
 
         if (match.isPresent()) {
 

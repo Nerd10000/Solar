@@ -6,11 +6,11 @@ import com.j256.ormlite.jdbc.JdbcConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
 import dragon.me.solar.Solar;
+import dragon.me.solar.configs.records.DatabaseConfig;
 import dragon.me.solar.database.models.PlayerStat;
 import dragon.me.solar.database.models.PlayerStore;
 import dragon.me.solar.database.models.kits.KitLayout;
 import dragon.me.solar.database.models.queue.QueueStat;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +20,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import org.jetbrains.annotations.Nullable;
 
-@Obfuscate
 public class DatabaseManager {
 
     private String url;
@@ -32,20 +31,40 @@ public class DatabaseManager {
     private Dao<KitLayout, String> kitLayoutDao;
     private final ExecutorService thread = Executors.newVirtualThreadPerTaskExecutor();
 
-    public DatabaseManager(String filename) {
+    public DatabaseManager(String filename, DatabaseConfig databaseConfig) {
 
-        this.url = "jdbc:sqlite:" + Solar.instance.getDataPath() + "/" + filename;
+        switch (databaseConfig.type().toLowerCase()) {
+            case "sqlite":
+                this.url = "jdbc:sqlite:" + Solar.instance().getDataPath() + "/" + filename;
+                break;
+            case "mysql":
+                this.url = "jdbc:mysql://" + databaseConfig.host() + ":" + databaseConfig.port() + "/"
+                        + databaseConfig.tableName() + "?useSSL=" + databaseConfig.useSSL()
+                        + "&autoReconnect=true&serverTimezone=UTC";
+                break;
+            default:
+                throw new IllegalArgumentException("Unknown database type");
+        }
 
         try {
-            this.source = new JdbcConnectionSource(this.url);
+
+            switch (databaseConfig.type().toLowerCase()) {
+                case "sqlite":
+                    this.source = new JdbcConnectionSource(this.url);
+                    break;
+                case "mysql":
+                    this.source =
+                            new JdbcConnectionSource(this.url, databaseConfig.username(), databaseConfig.password());
+                    break;
+                default:
+                    throw new IllegalArgumentException("Unknown database type");
+            }
+
             this.statsDao = DaoManager.createDao(source, PlayerStat.class);
             this.queueDao = DaoManager.createDao(source, QueueStat.class);
             this.kitLayoutDao = DaoManager.createDao(source, KitLayout.class);
 
-            //            this.storeDao = DaoManager.createDao(source, PlayerStore.class);
-
             TableUtils.createTableIfNotExists(source, PlayerStat.class);
-            //            TableUtils.createTableIfNotExists(source, PlayerStore.class);
 
             TableUtils.createTableIfNotExists(source, QueueStat.class);
 
@@ -213,7 +232,7 @@ public class DatabaseManager {
                     try {
                         var status = kitLayoutDao.createOrUpdate(layout);
 
-                        Solar.instance
+                        Solar.instance()
                                 .getLogger()
                                 .info("Kit layout save: created=" + status.isCreated() + ", updated="
                                         + status.isUpdated());

@@ -3,7 +3,6 @@ package dragon.me.solar.commands.args.arena;
 import dragon.me.solar.Solar;
 import dragon.me.solar.arena.InMemoryArena;
 import dragon.me.solar.messages.MessageService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -11,7 +10,6 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
-@Obfuscate
 public class ArenaCreateArg {
     private final MessageService messages;
 
@@ -29,7 +27,7 @@ public class ArenaCreateArg {
 
         InMemoryArena arena = new InMemoryArena(name);
         try {
-            Solar.arenaManager.create(arena);
+            Solar.context().arenaManager.create(arena);
         } catch (RuntimeException exception) {
             messages.send(player, messages.language().arenaAlreadyExists());
             return;

@@ -59,14 +59,16 @@ public class KitService {
     }
 
     public void applyLayoutKit(Player player, String kitId) {
-        Solar.databaseManager.getLayoutById(player.getUniqueId(), kitId).thenAccept(kitLayout -> Bukkit.getScheduler()
-                .runTask(Solar.instance, () -> {
+        Solar.context()
+                .databaseManager
+                .getLayoutById(player.getUniqueId(), kitId)
+                .thenAccept(kitLayout -> Bukkit.getScheduler().runTask(Solar.instance(), () -> {
                     if (!player.isOnline()) {
                         return;
                     }
 
                     if (kitLayout == null) {
-                        InMemoryKit kit = Solar.kitService.getKit(kitId);
+                        InMemoryKit kit = Solar.context().kitService.getKit(kitId);
                         if (kit != null) {
                             applyKit(player, kit);
                         }
@@ -79,7 +81,7 @@ public class KitService {
                         player.getInventory().setArmorContents(InventoryUtils.deserialize(kitLayout.getArmor()));
                         player.getInventory().setItemInOffHand(InventoryUtils.deserialize(kitLayout.getOffhand())[0]);
                     } catch (Exception e) {
-                        Solar.instance
+                        Solar.instance()
                                 .getLogger()
                                 .log(
                                         Level.SEVERE,

@@ -10,14 +10,12 @@ import dragon.me.solar.hooks.skript.expr.ExprPlayerTeam;
 import dragon.me.solar.hooks.skript.expr.ExprWinnerTeam;
 import dragon.me.solar.hooks.skript.expr.ExprWinnerTeamPlayers;
 import dragon.me.solar.hooks.skript.props.CondTeamAlive;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.entity.Player;
 import org.skriptlang.skript.addon.SkriptAddon;
 import org.skriptlang.skript.bukkit.registration.BukkitSyntaxInfos;
 import org.skriptlang.skript.registration.DefaultSyntaxInfos;
 import org.skriptlang.skript.registration.SyntaxRegistry;
 
-@Obfuscate
 public class SolarAddon {
 
     public static void register() {

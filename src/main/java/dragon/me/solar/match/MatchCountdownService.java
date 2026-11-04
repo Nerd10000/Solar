@@ -6,12 +6,11 @@ import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.utils.SoundUtils;
-import io.github.khstov.stringveil.annotations.Obfuscate;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
-@Obfuscate
 public class MatchCountdownService {
     private final Solar plugin;
     private final ConfigManager configManager;
@@ -43,9 +42,8 @@ public class MatchCountdownService {
                                     SoundUtils.playConfiguredSound(player, sound, Sound.BLOCK_NOTE_BLOCK_PLING);
                                     messages.send(
                                             player,
-                                            "<gray>Match starts in <color:#FCD05C>"
-                                                    + secondsLeft
-                                                    + "</color>...</gray>"); // TODO
+                                            messages.language().matchStartingMessage(),
+                                            Placeholder.parsed("count", String.valueOf(secondsLeft)));
                                 }
                             },
                             i * 20L);

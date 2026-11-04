@@ -5,14 +5,12 @@ import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.utils.MatchStageEnum;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerMoveEvent;
 
-@Obfuscate
 public class PlayerMovementListener implements Listener {
 
     private final MatchManager matchManager;
@@ -36,7 +34,9 @@ public class PlayerMovementListener implements Listener {
 
         if (inMemoryKit == null) return;
 
-        if (match.getStage() == MatchStageEnum.STARTING && inMemoryKit.flags.preventMovementBeforeStart()) {
+        if (match.getStage() == MatchStageEnum.STARTING
+                && inMemoryKit.flags.preventMovementBeforeStart()
+                && !match.isFFA()) {
 
             Location location = e.getFrom();
             location.setYaw(e.getTo().getYaw());

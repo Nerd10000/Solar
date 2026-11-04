@@ -41,10 +41,13 @@ public class PartyInviteManager {
 
         Bukkit.getScheduler()
                 .runTaskTimer(
-                        Solar.instance,
+                        Solar.instance(),
                         () -> {
                             inviteList.removeIf(invite -> System.currentTimeMillis() - invite.timestamp()
-                                    > Solar.configManager.settingsRecord().partyInviteExpireTime());
+                                    > Solar.context()
+                                            .configManager
+                                            .settingsRecord()
+                                            .partyInviteExpireTime());
                         },
                         0,
                         20);

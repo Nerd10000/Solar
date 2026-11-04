@@ -5,7 +5,6 @@ import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.utils.MatchStageEnum;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,7 +12,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 
-@Obfuscate
 public class PlayerItemUseListener implements Listener {
 
     private final MatchManager matchManager;

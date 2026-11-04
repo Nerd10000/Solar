@@ -1,6 +1,5 @@
 package dragon.me.solar.configs.records;
 
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
@@ -23,6 +22,8 @@ public record LanguageRecord(
         @Setting("arena-finalized") String arenaFinalized,
         @Setting("arena-schem-saved") String arenaSchemSaved,
         @Setting("arena-schem-error") String arenaSchemError,
+
+        @Setting("arena-center-set") String arenaCenterSet,
 
         // Kit management
         @Setting("kit-created") String kitCreated,
@@ -69,7 +70,7 @@ public record LanguageRecord(
         @Setting("player-joined-party") String playerJoinedParty,
         @Setting("party-invite-sent") String partyInviteSent,
         @Setting("party-invite-received") String partyInviteReceived,
-        @Setting("no-invite-from-party") String notInviteFromParty,
+        @Setting("not-invite-from-party") String notInviteFromParty,
         @Setting("player-left-party") String playerLeftParty,
         @Setting("no-such-party") String noSuchParty,
         @Setting("party-full") String partyFull,
@@ -77,11 +78,11 @@ public record LanguageRecord(
         @Setting("invalid-event-type") String invalidEventType,
         @Setting("party-owner-left") String partyOwnerLeft,
         @Setting("party-transfer") String partyTransfer,
-        @Setting("party-ivnite-denied") String partyInviteDenied,
+        @Setting("party-invite-denied") String partyInviteDenied,
         @Setting("party-info") List<String> partyInfo,
         @Setting("party-kick-player") String partyKickPlayer,
         @Setting("party-broadcast") String partyBroadcast,
-        @Setting("party-not-enough-players") String notEnoughPlayers,
+        @Setting("not-enough-players") String notEnoughPlayers,
 
         // Queue related
         @Setting("queue-exists") String queueExists,
@@ -99,7 +100,7 @@ public record LanguageRecord(
         @Setting("arenas-help") List<String> arenasHelp,
         @Setting("solar-help") List<String> solarHelp,
         @Setting("queue-help") List<String> queueHelp,
-        @Setting("elo-upward-change") String eloChange,
+        @Setting("elo-change") String eloChange,
 
         // Titles / Misc
         @Setting("match-found") String matchFound,
@@ -107,13 +108,20 @@ public record LanguageRecord(
 
         @Setting("match-terminated-title") String matchTerminatedTitle,
         @Setting("match-terminated-subtitle") String matchTerminatedSubtitle,
-        @Setting("kiteditor-set") String kitEditorSet,
+        @Setting("kit-editor-set") String kitEditorSet,
         @Setting("player-not-editing-kit") String playerNotEditingKit,
         @Setting("player-already-editing-kits") String playerAlreadyEditingKits,
         @Setting("player-editing-different-kit") String playerEditingDifferentKit,
         @Setting("can-t-start-match-due-to-conflict") String canTStartMatchDueToConflict,
-        @Setting("blocked-commands") String blockedCommands) {
-    @Obfuscate
+        @Setting("blocked-commands") String blockedCommands,
+
+        @Setting("duel-self-error") String duelSelfError,
+        @Setting("player-not-editing-any-kit") String playerNotEditingAnyKit,
+        @Setting("gained-elo") String gainedElo,
+        @Setting("lost-elo") String lostElo,
+        @Setting("match-starting-message") String matchStartingMessage,
+        @Setting("queue-time-format") String queueTimeFormat) {
+
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
             "<prefix><red>This command can only be executed in-game!",
@@ -139,6 +147,7 @@ public record LanguageRecord(
                     + " <color:#FCD05C>Solar/schems/<name>.schem</color>!</gray>",
             "<prefix><red>Saving the schematic failed due to a critical error."
                     + " Check the console for more details!</red>",
+            "<prefix><gray>The <color:#FCD05C>center</color> location has been set.</gray>",
             "<prefix><gray>You have created kit <color:#FCD05C>'<kit>'</color>!</gray>",
             "<prefix><red>Kit '<kit>' already exists!</red>",
             "<prefix><red>Kit '<kit>' does not exist!</red>",
@@ -205,7 +214,7 @@ public record LanguageRecord(
                     "<color:#fcd05c>Owner: </color><gray><owner></gray>",
                     "<color:#fcd05c>Members: </color><gray><members></gray>"),
             "<prefix><gray><color:#fcd05c><player></color> was kicked by the party leader!</gray>",
-            "<prefix><gray>You have been invited to <color:#fcd05c><player>'s party</color>! Click here to <click:run_command:'party accept <player>'><green><b><u>ACCEPT</u></b></green></click> </gray>",
+            "<prefix><gray>Your message has been sent to the party.</gray>",
             "<prefix><red>You can't start a Split Fight because there aren't enough players. At least 2 players are required to start a party event!</red>",
             "<prefix><red>A queue with that name already exists!</red>",
             "<prefix><gray>The queue <color:#fcd05c>'<queue>'</color> was created successfully!</gray>",
@@ -217,45 +226,51 @@ public record LanguageRecord(
             "<prefix><gray>You've left the <queue> queue!</gray>",
             "<prefix><gray>You've set queue <color:#fcd05c>'<queue>'</color> to <color:#fcd05c><status></color>.</gray>",
             List.of(
-                    "<b><gradient:#FCD05C:#A48022><u>Help for Parties:</u></b>",
-                    "<gradient:#FCD05C:#A48022>/party create <gray>- Creates the party.",
-                    "<gradient:#FCD05C:#A48022>/party invite <player> <gray>- Invites the"
-                            + " specified player to the party!",
-                    "<gradient:#FCD05C:#A48022>/party accept <player> <gray>- Accepts the" + " party invite.",
-                    "<gradient:#FCD05C:#A48022>/party disband <gray>- Disbands the party.",
-                    "<gradient:#FCD05C:#A48022>/party leave <gray>- Leaves the party.",
-                    "<gradient:#FCD05C:#A48022>/party start <kit> <type> <gray>- Starts the"
-                            + " party with the specified kit and type (Types: FFA, Split)"),
+                    "<b><gradient:#FCD05C:#A48022><u>Help for Parties:</u></gradient></b>",
+                    "<gradient:#FCD05C:#A48022>/party create - Creates the party.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/party invite <player> - Invites the"
+                            + " specified player to the party!</gradient>",
+                    "<gradient:#FCD05C:#A48022>/party accept <player> - Accepts the" + " party invite.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/party disband - Disbands the party.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/party leave - Leaves the party.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/party start <kit> <type> - Starts the"
+                            + " party with the specified kit and type (types: FFA, Split)"),
             List.of(
-                    "<b><gradient:#FCD05C:#A48022><u>Help for Arenas:</u></b>",
-                    "<gradient:#FCD05C:#A48022>/arenas create <name> <gray>- Creates an" + " arena named <arena>.",
-                    "<gradient:#FCD05C:#A48022>/arenas setEdge <arena> <1 | 2> <gray>- Sets"
-                            + " the #1 or #2 corner of an arena.",
-                    "<gradient:#FCD05C:#A48022>/arenas setSpawn <arena> <1 | 2> <gray>-"
-                            + " Sets the #1 or #2 team spawn for the arena.",
-                    "<gradient:#FCD05C:#A48022>/arenas finalize <arena> <gray>-" + " Saves and finalizes the arena.",
-                    "<gradient:#FCD05C:#A48022>/arenas saveSchematic <arena> <gray>-"
-                            + " Creates a schematic of the arena which is used for cloning it"
-                            + " when a match starts! "),
+                    "<b><gradient:#FCD05C:#A48022><u>Help for Arenas:</u></gradient></b>",
+                    "<gradient:#FCD05C:#A48022>/arenas create <name> - Creates an" + " arena named <arena>.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/arenas set-edge <arena> <1 | 2> - Sets"
+                            + " the #1 or #2 corner of an arena.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/arenas set-spawn <arena> <1 | 2> -"
+                            + " Sets the #1 or #2 team spawn for the arena.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/arenas set-center <arena> - Sets the FFA spawn.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/arenas finalize <arena> -"
+                            + " Saves and finalizes the arena.</gradient>"),
             List.of(
-                    "<b><gradient:#FCD05C:#A48022><u>Help for Solar:</u></b>",
-                    "<gradient:#FCD05C:#A48022>/solar setlobby <gray>- Sets the lobby location (where the players will be teleported after a match)",
-                    "<gradient:#FCD05C:#A48022>/solar reload <gray>- Reloads the configuration files.",
-                    "<gradient:#FCD05C:#A48022>/solar maintenance <gray>- Turn on or off maintenance mode. (Players will not be able to start a new match!)"),
+                    "<b><gradient:#FCD05C:#A48022><u>Help for Solar:</u></gradient></b>",
+                    "<gradient:#FCD05C:#A48022>/solar set-lobby - Sets the lobby location (where the players will be teleported after a match)",
+                    "<gradient:#FCD05C:#A48022>/solar set-kit-editor - Sets the kit editor location.",
+                    "<gradient:#FCD05C:#A48022>/solar reload - Reloads the configuration files.",
+                    "<gradient:#FCD05C:#A48022>/solar maintenance - Turn on or off maintenance mode. (Players will not be able to start a new match!)"),
             List.of(
-                    "<b><gradient:#FCD05C:#A48022><u>Help for Queue:</u></b>",
-                    "<gradient:#FCD05C:#A48022>/queue create <name> <kit> <gray>- Creates a queue.",
-                    "<gradient:#FCD05C:#A48022>/queue set-flags <name> <flags...> <gray>- Sets the flags for the specified queue.",
-                    "<gradient:#FCD05C:#A48022>/queue finalize <name> <gray>- Saves and finalizes the specified queue."),
+                    "<b><gradient:#FCD05C:#A48022><u>Help for Queue:</u></gradient></b>",
+                    "<gradient:#FCD05C:#A48022>/queue create <name> <kit> - Creates a queue.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/queue set-flags <name> <flags...> - Sets the flags for the specified queue.</gradient>",
+                    "<gradient:#FCD05C:#A48022>/queue finalize <name> - Saves and finalizes the specified queue.</gradient>"),
             "<prefix><gray>You <status> <color:#fcd05c><change></color> Elo, going from <color:#fcd05c><old></color> to <color:#fcd05c><new></color>.",
-            "<b><gradient:#FCD05C:#A48022><u>MATCH FOUND!</u></b>",
+            "<b><gradient:#FCD05C:#A48022><u>MATCH FOUND!</u></gradient></b>",
             "<gray>We found a match for you, prepare to fight!</gray>",
             "<red><u><b>MATCH TERMINATED!</b></u></red>",
-            "<gray>The match has been terminated due to cheating.",
-            "<prefix><gray>The <color:#fcd05c>kit editor</color> location has been set.",
-            "<prefix><red>You are not editing any kits</red>",
+            "<gray>The match has been terminated due to cheating.</gray>",
+            "<prefix><gray>The <color:#FCD05C>kit editor</color> location has been set.</gray>",
+            "<prefix><red>You are not editing any kits!</red>",
             "<prefix><red>You can't edit kits while you're already editing one!</red>",
-            "<prefix><red>You can't save a different kit when you editing a another kit.",
-            "<prefix><red>The match couldn't be started due to some players being in a queue or editing a kit!",
-            "<prefix><red>You can't run <command> now.</red>");
+            "<prefix><red>You can't save a different kit while editing another kit.</red>",
+            "<prefix><red>The match couldn't be started because one or more players are queued or editing a kit.</red>",
+            "<prefix><red>You can't run <command> right now.</red>",
+            "<prefix><red>You can't duel yourself!</red>",
+            "<prefix><red>You are not editing any kits!</red>",
+            "gained",
+            "lost",
+            "<gray>Match starts in <color:#FCD05C><count></color>...</gray>",
+            "%mm %ss");
 }

@@ -3,14 +3,12 @@ package dragon.me.solar.queue;
 import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.messages.MessageService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.time.Duration;
 import java.util.*;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-@Obfuscate
 public class QueueActionbarService {
 
     private final QueueService queueService;
@@ -39,7 +37,7 @@ public class QueueActionbarService {
 
         Bukkit.getScheduler()
                 .runTaskTimer(
-                        Solar.instance,
+                        Solar.instance(),
                         task -> {
                             for (Map.Entry<QueueActionbarKey, Long> entry : container.entrySet()) {
 
@@ -59,8 +57,12 @@ public class QueueActionbarService {
                                 long minutes = duration.toMinutes();
                                 long seconds = duration.minusMinutes(minutes).toSeconds();
 
-                                String formatted = String.format(
-                                        "%dm %ds", minutes, seconds); // TODO: Make the format configurable.
+                                String formatted = Solar.context()
+                                        .configManager
+                                        .languageRecord()
+                                        .queueTimeFormat()
+                                        .replace("%m", String.valueOf(minutes))
+                                        .replace("%s", String.valueOf(seconds));
 
                                 List<String> whereInQueue = container.entrySet().stream()
                                         .filter(queue -> queue.getKey().uuid().equals(player.getUniqueId()))

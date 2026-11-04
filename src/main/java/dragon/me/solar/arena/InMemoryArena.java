@@ -7,7 +7,7 @@ public class InMemoryArena {
 
     public String name;
     public int minX, minY, minZ, maxX, maxY, maxZ;
-    public ArenaSpawn spawn1, spawn2;
+    public ArenaSpawn spawn1, spawn2, center;
     public boolean isMinBorderSet, isMaxBorderSet, isSpawns1Set, isSpawn2Set;
 
     public InMemoryArena(String name) {
@@ -25,6 +25,7 @@ public class InMemoryArena {
 
     public ArenaRecord toRecord() {
 
-        return new ArenaRecord(name, minX, minY, minZ, maxX, maxY, maxZ, spawn1, spawn2, "schem/" + name + ".schem");
+        return new ArenaRecord(
+                name, minX, minY, minZ, maxX, maxY, maxZ, center, spawn1, spawn2, "schem/" + name + ".schem");
     }
 }

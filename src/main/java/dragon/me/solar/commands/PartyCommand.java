@@ -1,14 +1,12 @@
 package dragon.me.solar.commands;
 
 import dragon.me.solar.configs.ConfigManager;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.incendo.cloud.annotations.Command;
 
-@Obfuscate
 /** Compatibility type for integrations that referenced the former aggregate party command. */
 public class PartyCommand {
 

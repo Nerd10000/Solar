@@ -1,12 +1,10 @@
 package dragon.me.solar.configs.records;
 
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import org.spongepowered.configurate.objectmapping.ConfigSerializable;
 import org.spongepowered.configurate.objectmapping.meta.Setting;
 
-@Obfuscate
 @ConfigSerializable
 public record SettingsRecord(
         @Setting("arena") GlobalArenaSettingsRecord arena,
@@ -23,7 +21,8 @@ public record SettingsRecord(
         @Setting("vicotry-match-commands") List<String> victoryMatchCommands,
         @Setting("loser-match-commands") List<String> loserMatchCommands,
         @Setting("vicotry-round-commands") List<String> victoryRoundCommands,
-        @Setting("loser-round-commands") List<String> loserRoundCommands) {
+        @Setting("loser-round-commands") List<String> loserRoundCommands,
+        @Setting("database-configuration") DatabaseConfig databaseConfig) {
 
     public static final SettingsRecord DEFAULTS = new SettingsRecord(
             GlobalArenaSettingsRecord.DEFAULTS,
@@ -47,7 +46,8 @@ public record SettingsRecord(
             new ArrayList<>(List.of()),
             new ArrayList<>(List.of()),
             new ArrayList<>(List.of()),
-            new ArrayList<>(List.of()));
+            new ArrayList<>(List.of()),
+            new DatabaseConfig("sqlite", "localhost", 3306, "solar", "root", "SUPER SECRET PASSWORD HERE!", false));
 
     public SettingsRecord updateLobbyLocation(LobbyRecord record) {
 
@@ -65,7 +65,8 @@ public record SettingsRecord(
                 this.victoryMatchCommands,
                 this.loserMatchCommands,
                 this.victoryRoundCommands,
-                this.loserRoundCommands);
+                this.loserRoundCommands,
+                this.databaseConfig);
 
         return prev;
     }
@@ -86,7 +87,8 @@ public record SettingsRecord(
                 this.victoryMatchCommands,
                 this.loserMatchCommands,
                 this.victoryRoundCommands,
-                this.loserRoundCommands);
+                this.loserRoundCommands,
+                this.databaseConfig);
 
         return prev;
     }

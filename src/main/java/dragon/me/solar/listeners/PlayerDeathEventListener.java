@@ -8,7 +8,6 @@ import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.match.utils.MatchEndReason;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.utils.SoundUtils;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.Optional;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -22,7 +21,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 
-@Obfuscate
 public class PlayerDeathEventListener implements Listener {
 
     private final MatchService matchService;
@@ -67,23 +65,24 @@ public class PlayerDeathEventListener implements Listener {
         if (player.getKiller() == null) {
 
             match.broadcast(miniMessage.deserialize(
-                    Solar.configManager.languageRecord().playerDiedToUnknownCauses(),
+                    Solar.context().configManager.languageRecord().playerDiedToUnknownCauses(),
                     Placeholder.parsed("victim", player.getName())));
 
         } else {
 
             match.broadcast(miniMessage.deserialize(
-                    Solar.configManager.languageRecord().playerDiedToPlayer(),
+                    Solar.context().configManager.languageRecord().playerDiedToPlayer(),
                     Placeholder.parsed("victim", player.getName()),
                     Placeholder.parsed("killer", player.getKiller().getName()),
                     Placeholder.parsed(
-                            "prefix", Solar.configManager.languageRecord().prefix())));
+                            "prefix",
+                            Solar.context().configManager.languageRecord().prefix())));
         }
 
         team.updateTeamStatus();
 
         Location deathLocation = player.getLocation().clone().add(0, 1, 0);
-        Bukkit.getScheduler().runTask(Solar.instance, () -> {
+        Bukkit.getScheduler().runTask(Solar.instance(), () -> {
             if (player.isDead()) {
                 player.spigot().respawn();
 
@@ -94,7 +93,13 @@ public class PlayerDeathEventListener implements Listener {
 
         if (!match.shouldEndMatch()) {
             SoundUtils.playConfiguredSound(
-                    player, Solar.configManager.settingsRecord().soundRecords().deadSound(), Sound.ENTITY_BLAZE_DEATH);
+                    player,
+                    Solar.context()
+                            .configManager
+                            .settingsRecord()
+                            .soundRecords()
+                            .deadSound(),
+                    Sound.ENTITY_BLAZE_DEATH);
             return;
         }
 
