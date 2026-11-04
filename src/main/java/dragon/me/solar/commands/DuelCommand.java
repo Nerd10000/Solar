@@ -2,11 +2,9 @@ package dragon.me.solar.commands;
 
 import dragon.me.solar.arena.ArenaManager;
 import dragon.me.solar.kit.KitManager;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import org.incendo.cloud.annotations.suggestion.Suggestions;
 
-@Obfuscate
 /** Compatibility type that provides shared duel argument suggestions. */
 public class DuelCommand {
     private final ArenaManager arenaManager;

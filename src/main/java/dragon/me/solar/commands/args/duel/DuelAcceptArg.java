@@ -13,7 +13,6 @@ import dragon.me.solar.match.MatchService;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.messages.MessageService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +23,6 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 
-@Obfuscate
 public class DuelAcceptArg {
     private final Solar plugin;
     private final ArenaManager arenaManager;
@@ -66,7 +64,7 @@ public class DuelAcceptArg {
         if (!duelInviteManager.removeBySender(player.getUniqueId())) {
             return;
         }
-        InMemoryKit kit = Solar.kitManager.getKit(invite.kit());
+        InMemoryKit kit = Solar.context().kitManager.getKit(invite.kit());
 
         if (kit == null) {
             return;

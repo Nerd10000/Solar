@@ -4,7 +4,6 @@ import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.database.DatabaseManager;
 import dragon.me.solar.database.models.PlayerStat;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -12,7 +11,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-@Obfuscate
 public class PlayerJoinListener implements Listener {
 
     private final ConfigManager configManager;
@@ -40,9 +38,9 @@ public class PlayerJoinListener implements Listener {
                 configManager.settingsRecord().lobbyRecord().yaw(),
                 configManager.settingsRecord().lobbyRecord().pitch()));
 
-        for (String kitName : Solar.kitManager.getKits().keySet()) {
+        for (String kitName : Solar.context().kitManager.getKits().keySet()) {
 
-            Solar.cache.getPlayer(p.getUniqueId(), kitName).thenAccept(stat -> {
+            Solar.context().cache.getPlayer(p.getUniqueId(), kitName).thenAccept(stat -> {
                 if (stat == null) {
                     stat = new PlayerStat();
                     stat.setUuid(p.getUniqueId().toString());
@@ -54,28 +52,25 @@ public class PlayerJoinListener implements Listener {
             });
         }
 
-        Solar.databaseManager.getStoreById(e.getPlayer().getUniqueId()).thenAccept(store -> {
-            if (store == null) return;
+        Solar.context()
+                .databaseManager
+                .getStoreById(e.getPlayer().getUniqueId())
+                .thenAccept(store -> {
+                    if (store == null) return;
 
-            //            p.getInventory().setContents((ItemStack[])
-            // store.getContent());
-            //            p.getInventory().setItemInOffHand((ItemStack)
-            // store.getOffhand());
-            //            p.getInventory().setArmorContents((ItemStack[])
-            // store.getArmor());
+                    p.teleportAsync(new Location(
+                            Bukkit.getWorld(
+                                    configManager.settingsRecord().lobbyRecord().name()),
+                            configManager.settingsRecord().lobbyRecord().x(),
+                            configManager.settingsRecord().lobbyRecord().y(),
+                            configManager.settingsRecord().lobbyRecord().z(),
+                            configManager.settingsRecord().lobbyRecord().yaw(),
+                            configManager.settingsRecord().lobbyRecord().pitch()));
 
-            // TODO: Handle adding potion effects.
-
-            p.teleportAsync(new Location(
-                    Bukkit.getWorld(configManager.settingsRecord().lobbyRecord().name()),
-                    configManager.settingsRecord().lobbyRecord().x(),
-                    configManager.settingsRecord().lobbyRecord().y(),
-                    configManager.settingsRecord().lobbyRecord().z(),
-                    configManager.settingsRecord().lobbyRecord().yaw(),
-                    configManager.settingsRecord().lobbyRecord().pitch()));
-
-            databaseManager.removeStoreById(p.getUniqueId());
-            Solar.instance.getLogger().info("Restored the state of " + p.getName() + " later as he left the match!");
-        });
+                    databaseManager.removeStoreById(p.getUniqueId());
+                    Solar.instance()
+                            .getLogger()
+                            .info("Restored the state of " + p.getName() + " later as he left the match!");
+                });
     }
 }

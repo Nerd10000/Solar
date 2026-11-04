@@ -22,7 +22,7 @@ import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.match.utils.MatchEndReason;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.queue.InMemoryQueue;
-import io.github.khstov.stringveil.annotations.Obfuscate;
+import java.util.Objects;
 import java.util.logging.Level;
 import org.bukkit.*;
 import org.bukkit.command.CommandException;
@@ -31,7 +31,6 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 
-@Obfuscate
 public class MatchService {
 
     private final MatchManager matchManager;
@@ -77,17 +76,17 @@ public class MatchService {
 
         FaweHook.pasteArena(match.getArenaName(), center)
                 .thenAccept(success -> {
-                    Bukkit.getScheduler().runTask(Solar.instance, () -> {
+                    Bukkit.getScheduler().runTask(Solar.instance(), () -> {
                         if (!success) {
                             gridManager.free(match.getGridSlot());
 
-                            Solar.instance.getLogger().warning("Failed to paste arena");
+                            Solar.instance().getLogger().warning("Failed to paste arena");
 
                             return;
                         }
 
                         for (TeamPlayer tp : match.getMembers()) {
-                            Solar.queueService.leaveAllQueues(tp.uuid());
+                            Solar.context().queueService.leaveAllQueues(tp.uuid());
                         }
 
                         if (match.getCurrentRound() == 1) {
@@ -107,10 +106,10 @@ public class MatchService {
                     });
                 })
                 .exceptionally(throwable -> {
-                    Bukkit.getScheduler().runTask(Solar.instance, () -> {
+                    Bukkit.getScheduler().runTask(Solar.instance(), () -> {
                         gridManager.free(match.getGridSlot());
 
-                        Solar.instance
+                        Solar.instance()
                                 .getLogger()
                                 .log(Level.SEVERE, "Error while pasting arena " + match.getArenaName(), throwable);
                     });
@@ -125,7 +124,7 @@ public class MatchService {
 
         if (world == null) {
             gridManager.free(match.getGridSlot());
-            Solar.instance.getLogger().severe("Arena world does not exist!");
+            Solar.instance().getLogger().severe("Arena world does not exist!");
             return false;
         }
 
@@ -135,7 +134,7 @@ public class MatchService {
 
         if (arena == null || arena.spawn1 == null || arena.spawn2 == null) {
             gridManager.free(match.getGridSlot());
-            Solar.instance.getLogger().warning("Arena spawn points missing for " + match.getArenaName());
+            Solar.instance().getLogger().warning("Arena spawn points missing for " + match.getArenaName());
             return false;
         }
 
@@ -150,7 +149,7 @@ public class MatchService {
         } else {
 
             if (arena.center == null) {
-                Solar.instance.getLogger().severe("FFA center is not configured for " + arena.name);
+                Solar.instance().getLogger().severe("FFA center is not configured for " + arena.name);
 
                 gridManager.free(match.getGridSlot());
                 return false;
@@ -176,7 +175,7 @@ public class MatchService {
 
             team.updateTeamStatus();
         }
-        Solar.instance
+        Solar.instance()
                 .getLogger()
                 .info("Starting round "
                         + match.getCurrentRound()
@@ -254,7 +253,7 @@ public class MatchService {
                     try {
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
                     } catch (CommandException e) {
-                        Solar.instance
+                        Solar.instance()
                                 .getLogger()
                                 .warning("An error happened while executing '" + c + "'. Message: " + e.getMessage());
                     }
@@ -275,12 +274,27 @@ public class MatchService {
                     try {
                         Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
                     } catch (CommandException e) {
-                        Solar.instance
+                        Solar.instance()
                                 .getLogger()
                                 .warning("An error happened while executing '" + c + "'. Message: " + e.getMessage());
                     }
                 }
             }
+
+            InMemoryArena arena = Solar.context().arenaManager.getArena(match.getArenaName());
+
+            Location center = arena.center.toLocation(Bukkit.getWorld("arenas"), arena.getPasteOrigin());
+            int offset = Solar.context().configManager.settingsRecord().arena().offset();
+
+            Objects.requireNonNull(Bukkit.getWorld("arenas")).getNearbyEntities(center, offset, offset, offset).stream()
+                    .forEach(entity -> {
+                        if (entity instanceof Player) {
+
+                        } else {
+
+                            entity.remove();
+                        }
+                    });
 
             startMatch(match, match.isFFA(), match.getMatchSource());
 
@@ -324,7 +338,7 @@ public class MatchService {
                         try {
                             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", player.getName()));
                         } catch (CommandException e) {
-                            Solar.instance
+                            Solar.instance()
                                     .getLogger()
                                     .warning("An error happened while executing '" + c + "'. Message: "
                                             + e.getMessage());
@@ -355,7 +369,7 @@ public class MatchService {
                         try {
                             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
                         } catch (CommandException e) {
-                            Solar.instance
+                            Solar.instance()
                                     .getLogger()
                                     .warning("An error happened while executing '" + c + "'. Message: "
                                             + e.getMessage());
@@ -374,7 +388,7 @@ public class MatchService {
                         try {
                             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
                         } catch (CommandException e) {
-                            Solar.instance
+                            Solar.instance()
                                     .getLogger()
                                     .warning("An error happened while executing '" + c + "'. Message: "
                                             + e.getMessage());
@@ -382,7 +396,8 @@ public class MatchService {
                     }
                 }
 
-                Solar.cache
+                Solar.context()
+                        .cache
                         .getPlayer(tp.uuid(), match.getKit())
                         .thenCompose(stat -> {
                             if (isWinner) {
@@ -391,10 +406,10 @@ public class MatchService {
                                 stat.setLosses(stat.getLosses() + 1);
                             }
 
-                            return Solar.databaseManager.updateStats(stat);
+                            return Solar.context().databaseManager.updateStats(stat);
                         })
                         .exceptionally(error -> {
-                            Solar.instance
+                            Solar.instance()
                                     .getLogger()
                                     .log(Level.SEVERE, "Failed to update stats for " + tp.uuid(), error);
 
@@ -426,7 +441,7 @@ public class MatchService {
 
         Bukkit.getScheduler()
                 .runTaskLater(
-                        Solar.instance,
+                        Solar.instance(),
                         () -> {
                             cleanupArena(match);
                             match.getSavedInventories().clear();

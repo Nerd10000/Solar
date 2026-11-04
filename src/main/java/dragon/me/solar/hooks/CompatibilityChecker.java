@@ -1,11 +1,9 @@
 package dragon.me.solar.hooks;
 
 import dragon.me.solar.Solar;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.ArrayList;
 import java.util.List;
 
-@Obfuscate
 public class CompatibilityChecker {
 
     public List<Compatibilities> compatibilitiesList = new ArrayList<>();
@@ -36,7 +34,7 @@ public class CompatibilityChecker {
             builder.append(" " + c.name());
         }
 
-        Solar.instance.getLogger().info("Hooks: " + builder.toString());
+        Solar.instance().getLogger().info("Hooks: " + builder.toString());
     }
 
     public boolean isCompatibleWith(Compatibilities c) {

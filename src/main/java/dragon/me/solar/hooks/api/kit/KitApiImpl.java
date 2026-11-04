@@ -50,30 +50,33 @@ public class KitApiImpl implements KitAPI {
 
     @Override
     public void applyLayoutKit(Kit kit, Player player) {
-        Solar.databaseManager.getLayoutById(player.getUniqueId(), kit.getName()).thenAccept(layout -> {
-            if (!player.isOnline()) return;
+        Solar.context()
+                .databaseManager
+                .getLayoutById(player.getUniqueId(), kit.getName())
+                .thenAccept(layout -> {
+                    if (!player.isOnline()) return;
 
-            if (layout == null) {
+                    if (layout == null) {
 
-                applyKit(kit, player);
-                return;
-            }
+                        applyKit(kit, player);
+                        return;
+                    }
 
-            try {
-                player.getInventory().clear();
-                player.getInventory().setStorageContents(InventoryUtils.deserialize(layout.getContents()));
-                player.getInventory().setArmorContents(InventoryUtils.deserialize(layout.getArmor()));
-                player.getInventory().setItemInOffHand(InventoryUtils.deserialize(layout.getOffhand())[0]);
-            } catch (IOException e) {
+                    try {
+                        player.getInventory().clear();
+                        player.getInventory().setStorageContents(InventoryUtils.deserialize(layout.getContents()));
+                        player.getInventory().setArmorContents(InventoryUtils.deserialize(layout.getArmor()));
+                        player.getInventory().setItemInOffHand(InventoryUtils.deserialize(layout.getOffhand())[0]);
+                    } catch (IOException e) {
 
-                Solar.instance
-                        .getLogger()
-                        .log(
-                                Level.SEVERE,
-                                "Failed to apply kit layout for " + player.getUniqueId() + " and kit " + kit.getName()
-                                        + ". Error: ",
-                                e);
-            }
-        });
+                        Solar.instance()
+                                .getLogger()
+                                .log(
+                                        Level.SEVERE,
+                                        "Failed to apply kit layout for " + player.getUniqueId() + " and kit "
+                                                + kit.getName() + ". Error: ",
+                                        e);
+                    }
+                });
     }
 }

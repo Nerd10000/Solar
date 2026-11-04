@@ -5,7 +5,6 @@ import dragon.me.solar.arena.InMemoryArena;
 import dragon.me.solar.configs.records.ArenaRecord;
 import dragon.me.solar.hooks.FaweHook;
 import dragon.me.solar.messages.MessageService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
@@ -13,7 +12,6 @@ import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Permission;
 
-@Obfuscate
 public class ArenaFinalizeArg {
     private final MessageService messages;
 
@@ -29,7 +27,7 @@ public class ArenaFinalizeArg {
             return;
         }
 
-        InMemoryArena arena = Solar.arenaManager.getArena(name);
+        InMemoryArena arena = Solar.context().arenaManager.getArena(name);
         if (arena == null) {
             messages.send(player, messages.language().arenaNotFound());
             return;
@@ -44,11 +42,11 @@ public class ArenaFinalizeArg {
                     messages.send(player, messages.language().arenaSchemSaved(), Placeholder.parsed("name", name));
 
                     ArenaRecord record = arena.toRecord();
-                    Solar.configManager.registerArena(record);
+                    Solar.context().configManager.registerArena(record);
                     messages.send(player, messages.language().arenaFinalized());
                 })
                 .exceptionally(error -> {
-                    Solar.instance.getLogger().warning("An error happened while saving " + name + "'s schematic!");
+                    Solar.instance().getLogger().warning("An error happened while saving " + name + "'s schematic!");
                     error.printStackTrace();
                     return null;
                 });

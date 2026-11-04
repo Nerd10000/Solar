@@ -2,14 +2,12 @@ package dragon.me.solar.commands.args.party;
 
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.utils.SoundUtils;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
 
-@Obfuscate
 public class PartyDisbandArg {
     private final PartyCommandContext context;
 

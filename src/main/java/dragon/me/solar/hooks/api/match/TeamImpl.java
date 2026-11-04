@@ -32,6 +32,7 @@ public class TeamImpl implements Team {
 
     @Override
     public int getRating(String queue) {
-        return handle.getAvgRating(Objects.requireNonNull(Solar.queueManager.get(queue)));
+        return handle.getAvgRating(
+                Objects.requireNonNull(Solar.context().queueManager.get(queue)));
     }
 }

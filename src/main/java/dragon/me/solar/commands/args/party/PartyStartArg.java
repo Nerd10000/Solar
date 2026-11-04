@@ -12,7 +12,6 @@ import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.party.PartyManager;
 import dragon.me.solar.party.PartyService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.List;
 import java.util.UUID;
@@ -24,7 +23,6 @@ import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.Flag;
 import org.incendo.cloud.annotations.suggestion.Suggestions;
 
-@Obfuscate
 public class PartyStartArg {
 
     private final PartyManager partyManager;
@@ -72,7 +70,7 @@ public class PartyStartArg {
         int rounds2 = rounds == null ? 1 : rounds;
 
         if (Solar.MAINTENANCE_MODE) {
-            messages.send(player, Solar.configManager.languageRecord().maintenancePrevention());
+            messages.send(player, Solar.context().configManager.languageRecord().maintenancePrevention());
             return;
         }
 
@@ -96,7 +94,8 @@ public class PartyStartArg {
         }
 
         for (UUID uuid : party.getMemberList()) {
-            if (Solar.kitService.getEditingSessions().containsKey(uuid) || Solar.queueService.isPlayerInAQueue(uuid)) {
+            if (Solar.context().kitService.getEditingSessions().containsKey(uuid)
+                    || Solar.context().queueService.isPlayerInAQueue(uuid)) {
                 messages.send(player, messages.language().canTStartMatchDueToConflict());
                 return;
             }
@@ -128,7 +127,7 @@ public class PartyStartArg {
         String arenaName = arenaManager.resolveArenaName("random", kit);
 
         if (arenaName == null) {
-            Solar.instance.getLogger().warning("Unable to start party ffa: no arenas are available.");
+            Solar.instance().getLogger().warning("Unable to start party ffa: no arenas are available.");
             return;
         }
 
@@ -137,7 +136,7 @@ public class PartyStartArg {
         int slot = gridManager.allocate();
 
         if (slot < 0) {
-            Solar.instance.getLogger().warning("Unable to start party ffa: no grid slots are available.");
+            Solar.instance().getLogger().warning("Unable to start party ffa: no grid slots are available.");
             return;
         }
 
@@ -148,7 +147,7 @@ public class PartyStartArg {
         match.setGridSlot(slot);
         match.setRounds(rounds);
 
-        Solar.instance
+        Solar.instance()
                 .getLogger()
                 .info("Starting party ffa: arena=" + arenaName + ", slot=" + slot + ", teams=" + teams.size());
 
@@ -165,7 +164,7 @@ public class PartyStartArg {
         String arenaName = arenaManager.resolveArenaName("random", kit);
 
         if (arenaName == null) {
-            Solar.instance.getLogger().warning("Unable to start party split: no arenas are available.");
+            Solar.instance().getLogger().warning("Unable to start party split: no arenas are available.");
             return;
         }
 
@@ -174,7 +173,7 @@ public class PartyStartArg {
         int slot = gridManager.allocate();
 
         if (slot < 0) {
-            Solar.instance.getLogger().warning("Unable to start party split: no grid slots are available.");
+            Solar.instance().getLogger().warning("Unable to start party split: no grid slots are available.");
             return;
         }
 
@@ -185,7 +184,7 @@ public class PartyStartArg {
         match.setGridSlot(slot);
         match.setRounds(rounds);
 
-        Solar.instance
+        Solar.instance()
                 .getLogger()
                 .info("Starting party split: arena=" + arenaName + ", slot=" + slot + ", teams=" + teams.size());
 

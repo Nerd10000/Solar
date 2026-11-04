@@ -16,9 +16,10 @@ public class IntavePunishmentListener implements Listener {
     @EventHandler
     public void onCommandExecution(IntaveCommandExecutionEvent e) {
 
-        if (Solar.matchManager.isPlayerInAMatch(e.player().getUniqueId())) {
+        if (Solar.context().matchManager.isPlayerInAMatch(e.player().getUniqueId())) {
 
-            InMemoryMatch match = Solar.matchManager.getMatchByMember(e.player().getUniqueId());
+            InMemoryMatch match =
+                    Solar.context().matchManager.getMatchByMember(e.player().getUniqueId());
 
             for (TeamPlayer tp : match.getMembers()) {
 
@@ -27,17 +28,23 @@ public class IntavePunishmentListener implements Listener {
                 if (player != null) {
                     SoundUtils.playConfiguredSound(
                             player,
-                            Solar.configManager.settingsRecord().soundRecords().terminatedMatch(),
+                            Solar.context()
+                                    .configManager
+                                    .settingsRecord()
+                                    .soundRecords()
+                                    .terminatedMatch(),
                             Sound.ENTITY_WITHER_DEATH);
-                    Solar.messageService.sendTitle(
-                            player,
-                            Solar.messageService.language().matchTerminatedTitle(),
-                            Solar.messageService.language().matchTerminatedSubtitle());
+                    Solar.context()
+                            .messageService
+                            .sendTitle(
+                                    player,
+                                    Solar.context().messageService.language().matchTerminatedTitle(),
+                                    Solar.context().messageService.language().matchTerminatedSubtitle());
                 }
             }
 
-            Bukkit.getScheduler().runTask(Solar.instance, () -> {
-                Solar.matchService.terminate(match);
+            Bukkit.getScheduler().runTask(Solar.instance(), () -> {
+                Solar.context().matchService.terminate(match);
             });
         }
     }

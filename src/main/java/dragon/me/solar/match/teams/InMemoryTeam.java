@@ -3,14 +3,12 @@ package dragon.me.solar.match.teams;
 import dragon.me.solar.Solar;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.queue.InMemoryQueue;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 
-@Obfuscate
 public class InMemoryTeam {
 
     private List<TeamPlayer> members = new ArrayList<>();
@@ -61,9 +59,13 @@ public class InMemoryTeam {
         int sum = 0;
 
         for (TeamPlayer member : members) {
-            sum += Solar.cache.getElo(member.uuid(), queue.kitId) == 0
-                    ? Solar.configManager.settingsRecord().ratingSettings().defaultElo()
-                    : Solar.cache.getElo(member.uuid(), queue.kitId);
+            sum += Solar.context().cache.getElo(member.uuid(), queue.kitId) == 0
+                    ? Solar.context()
+                            .configManager
+                            .settingsRecord()
+                            .ratingSettings()
+                            .defaultElo()
+                    : Solar.context().cache.getElo(member.uuid(), queue.kitId);
         }
 
         return sum / members.size();

@@ -6,7 +6,6 @@ import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.queue.InMemoryQueue;
 import dragon.me.solar.utils.MathUtils;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +16,6 @@ import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
-@Obfuscate
 public class RatingService {
 
     public static CompletableFuture<Void> updateRating(InMemoryTeam winner, InMemoryTeam loser, InMemoryQueue queue) {
@@ -31,7 +29,7 @@ public class RatingService {
                 Stream.concat(winnerPlayers.stream(), loserPlayers.stream()).toList();
 
         List<CompletableFuture<QueueStat>> futures = players.stream()
-                .map(uuid -> Solar.cache.getQueue(uuid, queue.name))
+                .map(uuid -> Solar.context().cache.getQueue(uuid, queue.name))
                 .toList();
 
         return CompletableFuture.allOf(futures.toArray(CompletableFuture[]::new))
@@ -67,11 +65,8 @@ public class RatingService {
 
                         stat.setElo(newRating);
 
-                        Solar.databaseManager.updateQueueStat(player.uuid(), queue.name, stat);
+                        Solar.context().databaseManager.updateQueueStat(player.uuid(), queue.name, stat);
 
-                        Solar.instance
-                                .getLogger()
-                                .info("[DEBUG] " + player.uuid() + "'s ELO: " + oldRating + " -> " + newRating);
                         sendRatingChange(player.uuid(), queue.name, oldRating, newRating);
                     }
 
@@ -85,12 +80,8 @@ public class RatingService {
 
                         stat.setElo(newRating);
 
-                        Solar.databaseManager.updateQueueStat(player.uuid(), queue.name, stat);
+                        Solar.context().databaseManager.updateQueueStat(player.uuid(), queue.name, stat);
                         sendRatingChange(player.uuid(), queue.name, oldRating, newRating);
-
-                        Solar.instance
-                                .getLogger()
-                                .info("[DEBUG] " + player.uuid() + "'s ELO: " + oldRating + " -> " + newRating);
                     }
                 });
     }
@@ -104,17 +95,19 @@ public class RatingService {
 
         int change = newRating - oldRating;
 
-        String status = change >= 0 // TODO customize this!
-                ? "gained"
-                : "lost";
+        String status = change >= 0
+                ? Solar.context().configManager.languageRecord().gainedElo()
+                : Solar.context().configManager.languageRecord().lostElo();
 
-        Solar.messageService.send(
-                player,
-                Solar.messageService.language().eloChange(),
-                Placeholder.parsed("queue", queue),
-                Placeholder.parsed("status", status),
-                Placeholder.parsed("change", String.valueOf(Math.abs(change))),
-                Placeholder.parsed("old", String.valueOf(oldRating)),
-                Placeholder.parsed("new", String.valueOf(newRating)));
+        Solar.context()
+                .messageService
+                .send(
+                        player,
+                        Solar.context().messageService.language().eloChange(),
+                        Placeholder.parsed("queue", queue),
+                        Placeholder.parsed("status", status),
+                        Placeholder.parsed("change", String.valueOf(Math.abs(change))),
+                        Placeholder.parsed("old", String.valueOf(oldRating)),
+                        Placeholder.parsed("new", String.valueOf(newRating)));
     }
 }

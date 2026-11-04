@@ -3,7 +3,6 @@ package dragon.me.solar.listeners;
 import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.messages.MessageService;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,7 +12,6 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 
-@Obfuscate
 public class PlayerCommandSendEventListener implements Listener {
 
     private final ConfigManager configManager;
@@ -28,8 +26,8 @@ public class PlayerCommandSendEventListener implements Listener {
     public void onPlayerCommandPreprocess(PlayerCommandPreprocessEvent event) {
         UUID uuid = event.getPlayer().getUniqueId();
 
-        boolean inDuel = Solar.matchManager.isPlayerInAMatch(uuid);
-        boolean isEditing = Solar.kitService.getEditingSessions().containsKey(uuid);
+        boolean inDuel = Solar.context().matchManager.isPlayerInAMatch(uuid);
+        boolean isEditing = Solar.context().kitService.getEditingSessions().containsKey(uuid);
 
         if (!inDuel && !isEditing) {
             return;

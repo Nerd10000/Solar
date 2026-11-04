@@ -28,7 +28,7 @@ public class ArenaSetCenterArg {
             return;
         }
 
-        InMemoryArena arena = Solar.arenaManager.getArena(arenaName);
+        InMemoryArena arena = Solar.context().arenaManager.getArena(arenaName);
 
         if (arena == null) {
             messageService.send(p, "arena-not-found");

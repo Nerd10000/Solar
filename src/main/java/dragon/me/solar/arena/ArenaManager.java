@@ -3,12 +3,10 @@ package dragon.me.solar.arena;
 import dragon.me.solar.configs.records.ArenaRecord;
 import dragon.me.solar.configs.records.ArenasRecord;
 import dragon.me.solar.kit.InMemoryKit;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 
-@Obfuscate
 public class ArenaManager {
     private final Map<String, InMemoryArena> ARENAS = new HashMap<>();
 

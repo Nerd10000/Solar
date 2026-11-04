@@ -2,7 +2,6 @@ package dragon.me.solar.commands;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.match.InMemoryMatch;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.GameMode;
@@ -10,7 +9,6 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
 
-@Obfuscate
 public class SpectateCommand {
 
     @Command("spectate <player>")
@@ -18,24 +16,36 @@ public class SpectateCommand {
 
         if (stack.getSender() instanceof Player p) {
 
-            InMemoryMatch match = Solar.matchManager.getMatchByMember(player.getUniqueId());
+            InMemoryMatch match = Solar.context().matchManager.getMatchByMember(player.getUniqueId());
 
             if (match == null) {
 
-                p.sendMessage(Solar.miniMessage.deserialize(
-                        Solar.configManager.languageRecord().matchNotFound(),
-                        Placeholder.parsed(
-                                "prefix", Solar.configManager.languageRecord().prefix()),
-                        Placeholder.parsed("member", player.getName())));
+                p.sendMessage(Solar.context()
+                        .miniMessage
+                        .deserialize(
+                                Solar.context().configManager.languageRecord().matchNotFound(),
+                                Placeholder.parsed(
+                                        "prefix",
+                                        Solar.context()
+                                                .configManager
+                                                .languageRecord()
+                                                .prefix()),
+                                Placeholder.parsed("member", player.getName())));
                 return;
             }
 
-            if (Solar.matchManager.isSpectatingAlready(p.getUniqueId())) {
+            if (Solar.context().matchManager.isSpectatingAlready(p.getUniqueId())) {
 
-                p.sendMessage(Solar.miniMessage.deserialize(
-                        Solar.configManager.languageRecord().alreadyInSpectator(),
-                        Placeholder.parsed(
-                                "prefix", Solar.configManager.languageRecord().prefix())));
+                p.sendMessage(Solar.context()
+                        .miniMessage
+                        .deserialize(
+                                Solar.context().configManager.languageRecord().alreadyInSpectator(),
+                                Placeholder.parsed(
+                                        "prefix",
+                                        Solar.context()
+                                                .configManager
+                                                .languageRecord()
+                                                .prefix())));
 
                 return;
             }
@@ -44,20 +54,34 @@ public class SpectateCommand {
 
             match.getSpectatorList().add(p.getUniqueId());
 
-            match.broadcast(Solar.miniMessage.deserialize(
-                    Solar.configManager.languageRecord().spectatorJoined(),
-                    Placeholder.parsed(
-                            "prefix", Solar.configManager.languageRecord().prefix()),
-                    Placeholder.parsed("spectator", p.getName())));
+            match.broadcast(Solar.context()
+                    .miniMessage
+                    .deserialize(
+                            Solar.context().configManager.languageRecord().spectatorJoined(),
+                            Placeholder.parsed(
+                                    "prefix",
+                                    Solar.context()
+                                            .configManager
+                                            .languageRecord()
+                                            .prefix()),
+                            Placeholder.parsed("spectator", p.getName())));
 
         } else {
 
             stack.getSender()
-                    .sendMessage(Solar.miniMessage.deserialize(
-                            Solar.configManager.languageRecord().consoleCantRun(),
-                            Placeholder.parsed(
-                                    "prefix",
-                                    Solar.configManager.languageRecord().prefix())));
+                    .sendMessage(Solar.context()
+                            .miniMessage
+                            .deserialize(
+                                    Solar.context()
+                                            .configManager
+                                            .languageRecord()
+                                            .consoleCantRun(),
+                                    Placeholder.parsed(
+                                            "prefix",
+                                            Solar.context()
+                                                    .configManager
+                                                    .languageRecord()
+                                                    .prefix())));
 
             return;
         }
@@ -68,24 +92,36 @@ public class SpectateCommand {
 
         if (stack.getSender() instanceof Player p) {
 
-            InMemoryMatch match = Solar.matchManager.getMatchByMember(player.getUniqueId());
+            InMemoryMatch match = Solar.context().matchManager.getMatchByMember(player.getUniqueId());
 
             if (match == null) {
 
-                p.sendMessage(Solar.miniMessage.deserialize(
-                        Solar.configManager.languageRecord().matchNotFound(),
-                        Placeholder.parsed(
-                                "prefix", Solar.configManager.languageRecord().prefix()),
-                        Placeholder.parsed("member", player.getName())));
+                p.sendMessage(Solar.context()
+                        .miniMessage
+                        .deserialize(
+                                Solar.context().configManager.languageRecord().matchNotFound(),
+                                Placeholder.parsed(
+                                        "prefix",
+                                        Solar.context()
+                                                .configManager
+                                                .languageRecord()
+                                                .prefix()),
+                                Placeholder.parsed("member", player.getName())));
                 return;
             }
 
-            if (!Solar.matchManager.isSpectatingAlready(p.getUniqueId())) {
+            if (!Solar.context().matchManager.isSpectatingAlready(p.getUniqueId())) {
 
-                p.sendMessage(Solar.miniMessage.deserialize(
-                        Solar.configManager.languageRecord().alreadyInSpectator(),
-                        Placeholder.parsed(
-                                "prefix", Solar.configManager.languageRecord().prefix())));
+                p.sendMessage(Solar.context()
+                        .miniMessage
+                        .deserialize(
+                                Solar.context().configManager.languageRecord().alreadyInSpectator(),
+                                Placeholder.parsed(
+                                        "prefix",
+                                        Solar.context()
+                                                .configManager
+                                                .languageRecord()
+                                                .prefix())));
 
                 return;
             }
@@ -94,21 +130,35 @@ public class SpectateCommand {
 
             match.getSpectatorList().remove(p.getUniqueId());
 
-            match.broadcast(Solar.miniMessage.deserialize(
-                    Solar.configManager.languageRecord().spectatorLeft(),
-                    Placeholder.parsed(
-                            "prefix", Solar.configManager.languageRecord().prefix()),
-                    Placeholder.parsed("spectator", p.getName())));
+            match.broadcast(Solar.context()
+                    .miniMessage
+                    .deserialize(
+                            Solar.context().configManager.languageRecord().spectatorLeft(),
+                            Placeholder.parsed(
+                                    "prefix",
+                                    Solar.context()
+                                            .configManager
+                                            .languageRecord()
+                                            .prefix()),
+                            Placeholder.parsed("spectator", p.getName())));
 
-            p.teleport(Solar.configManager.getLobbyLocation());
+            p.teleport(Solar.context().configManager.getLobbyLocation());
 
         } else {
             stack.getSender()
-                    .sendMessage(Solar.miniMessage.deserialize(
-                            Solar.configManager.languageRecord().consoleCantRun(),
-                            Placeholder.parsed(
-                                    "prefix",
-                                    Solar.configManager.languageRecord().prefix())));
+                    .sendMessage(Solar.context()
+                            .miniMessage
+                            .deserialize(
+                                    Solar.context()
+                                            .configManager
+                                            .languageRecord()
+                                            .consoleCantRun(),
+                                    Placeholder.parsed(
+                                            "prefix",
+                                            Solar.context()
+                                                    .configManager
+                                                    .languageRecord()
+                                                    .prefix())));
 
             return;
         }

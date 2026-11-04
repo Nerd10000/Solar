@@ -19,10 +19,10 @@ public final class SolarApiImpl implements SolarAPI {
     private final KitAPI kitAPI;
 
     public SolarApiImpl() {
-        this.kitAPI = new KitApiImpl(Solar.kitManager, Solar.kitService);
-        this.matchAPI = new MatchApiImpl(Solar.matchManager);
-        this.queueAPI = new QueueApiImpl(Solar.queueManager);
-        this.playerStatsAPI = new PlayerStatsApiImpl(Solar.cache);
+        this.kitAPI = new KitApiImpl(Solar.context().kitManager, Solar.context().kitService);
+        this.matchAPI = new MatchApiImpl(Solar.context().matchManager);
+        this.queueAPI = new QueueApiImpl(Solar.context().queueManager);
+        this.playerStatsAPI = new PlayerStatsApiImpl(Solar.context().cache);
     }
 
     @Override

@@ -14,7 +14,6 @@ import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.messages.MessageService;
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.party.PartyManager;
-import io.github.khstov.stringveil.annotations.Obfuscate;
 import java.util.List;
 import java.util.UUID;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -24,7 +23,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-@Obfuscate
 public class PlayerQuitEventListener implements Listener {
 
     private final MatchManager matchManager;
@@ -48,9 +46,10 @@ public class PlayerQuitEventListener implements Listener {
         Player player = event.getPlayer();
         UUID uuid = event.getPlayer().getUniqueId();
 
-        if (Solar.kitService.getEditingSessions().containsKey(uuid)) {
+        if (Solar.context().kitService.getEditingSessions().containsKey(uuid)) {
 
-            KitEditingSession session = Solar.kitService.getEditingSessions().get(uuid);
+            KitEditingSession session =
+                    Solar.context().kitService.getEditingSessions().get(uuid);
 
             if (session != null) {
 
@@ -63,8 +62,8 @@ public class PlayerQuitEventListener implements Listener {
 
                 player.updateInventory();
 
-                Solar.kitService.getEditingSessions().remove(uuid);
-                player.teleport(Solar.configManager.getLobbyLocation());
+                Solar.context().kitService.getEditingSessions().remove(uuid);
+                player.teleport(Solar.context().configManager.getLobbyLocation());
             }
         }
 
@@ -119,7 +118,7 @@ public class PlayerQuitEventListener implements Listener {
             return;
         }
 
-        Solar.cache.invalidatePlayerAll(uuid);
+        Solar.context().cache.invalidatePlayerAll(uuid);
 
         for (InMemoryTeam team : match.getTeamList()) {
             team.getMembers().removeIf(member -> member.uuid().equals(uuid));
@@ -151,7 +150,7 @@ public class PlayerQuitEventListener implements Listener {
             // snapshot.getEffects().toArray(PotionEffect[]::new));
             //
             //
-            //            Solar.databaseManager.updateStore(store);
+            //           Solar.context().databaseManager.updateStore(store);
 
             player.getInventory().setContents(snapshot.getContents());
             player.getInventory().setArmorContents(snapshot.getArmor());
