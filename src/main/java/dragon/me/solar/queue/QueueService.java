@@ -8,6 +8,7 @@ import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.utils.SoundUtils;
 import java.util.*;
 import java.util.stream.Collectors;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -43,8 +44,26 @@ public class QueueService {
         }
         if (queue.queue.contains(playerId)) return;
 
-        queue.join(playerId);
+        // Elo requirement
         Player player = Bukkit.getPlayer(playerId);
+        int playerElo = Solar.context().cache.getElo(playerId, queueName);
+
+        if (playerElo < queue.flags.minRating()) {
+
+            if (player != null) {
+                Solar.context()
+                        .messageService
+                        .send(
+                                player,
+                                Solar.context().messageService.language().notEnoughEloForQueue(),
+                                Placeholder.parsed("elo", String.valueOf(queue.flags.minRating())));
+            }
+
+            return;
+        }
+
+        queue.join(playerId);
+
         if (player != null) {
 
             Solar.context().queueActionbarService.startActionbar(player, queue);

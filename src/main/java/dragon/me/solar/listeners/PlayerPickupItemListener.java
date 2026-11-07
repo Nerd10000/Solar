@@ -1,5 +1,7 @@
 package dragon.me.solar.listeners;
 
+import dragon.me.solar.Solar;
+import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.player.TeamPlayer;
@@ -27,19 +29,25 @@ public class PlayerPickupItemListener implements Listener {
 
                 InMemoryMatch match = matchManager.getMatchByMember(p.getUniqueId());
 
-                for (InMemoryTeam team : match.getTeamList()) {
-
-                    for (TeamPlayer tp : team.getMembers()) {
-
-                        if (p.getUniqueId().equals(tp.uuid())) {
-                            e.setCancelled(true);
-                        }
-                    }
-                }
-
                 if (match.getStage() == MatchStageEnum.ENDED) {
 
                     e.setCancelled(true);
+                }
+
+                InMemoryKit inMemoryKit = Solar.context().kitService.getKit(match.getKit());
+
+                if (inMemoryKit == null) return;
+
+                if (!inMemoryKit.flags.allowItemPickup()) {
+                    for (InMemoryTeam team : match.getTeamList()) {
+
+                        for (TeamPlayer tp : team.getMembers()) {
+
+                            if (p.getUniqueId().equals(tp.uuid())) {
+                                e.setCancelled(true);
+                            }
+                        }
+                    }
                 }
             }
         }
