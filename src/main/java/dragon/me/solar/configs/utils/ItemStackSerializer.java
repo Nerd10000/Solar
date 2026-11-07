@@ -38,7 +38,7 @@ public class ItemStackSerializer implements TypeSerializer<ItemStack> {
     public void serialize(Type type, ItemStack item, ConfigurationNode node) throws SerializationException {
 
         if (item == null) {
-            node.raw(null);
+            node.raw("");
             return;
         }
 

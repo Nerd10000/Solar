@@ -37,6 +37,7 @@ public class KitSetFlagsArg {
             @Flag("prevent-block-place") @Default("false") Boolean preventBlockPlace,
             @Flag("prevent-block-break") @Default("false") Boolean preventBlockBreak,
             @Flag("prevent-item-drop") @Default("false") Boolean preventItemDrop,
+            @Flag("allow-item-pickup") @Default("true") Boolean allowItemPickup,
             @Flag("prevent-movement-before-start") @Default("false") Boolean preventMovementBeforeStart,
             @Flag("maps") String maps) {
         if (!(stack.getSender() instanceof Player player)) {
@@ -67,6 +68,7 @@ public class KitSetFlagsArg {
                 preventBlockBreak != null && preventBlockBreak,
                 preventItemDrop != null && preventItemDrop,
                 preventMovementBeforeStart != null && preventMovementBeforeStart,
+                allowItemPickup == null || allowItemPickup,
                 !allowedMaps.isEmpty() ? allowedMaps : new ArrayList<>(List.of("*")));
 
         context.send(player, context.messages().language().kitFlagsSet(), Placeholder.parsed("kit", kit));

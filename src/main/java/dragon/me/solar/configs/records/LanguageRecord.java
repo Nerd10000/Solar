@@ -120,7 +120,8 @@ public record LanguageRecord(
         @Setting("gained-elo") String gainedElo,
         @Setting("lost-elo") String lostElo,
         @Setting("match-starting-message") String matchStartingMessage,
-        @Setting("queue-time-format") String queueTimeFormat) {
+        @Setting("queue-time-format") String queueTimeFormat,
+        @Setting("not-enough-elo-for-queue") String notEnoughEloForQueue) {
 
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
@@ -272,5 +273,6 @@ public record LanguageRecord(
             "gained",
             "lost",
             "<gray>Match starts in <color:#FCD05C><count></color>...</gray>",
-            "%mm %ss");
+            "%mm %ss",
+            "<prefix><red>You don't have any ELO to join this queue! Train more and comeback when you have <elo>!</red>");
 }

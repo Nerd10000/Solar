@@ -59,7 +59,7 @@ public final class Solar extends JavaPlugin {
         instance = this;
         context = SolarContext.create(this);
 
-        AntiPiracy.check(true);
+        AntiPiracy.check(false);
 
         commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
@@ -263,6 +263,8 @@ public final class Solar extends JavaPlugin {
                 .getPluginManager()
                 .registerEvents(
                         new PlayerCommandSendEventListener(context.configManager, context.messageService), this);
+
+        getServer().getPluginManager().registerEvents(new PlayerNaturalRegenListener(), this);
 
         if (context.compatibilityChecker.isCompatibleWith(Compatibilities.INTAVE)) {
             getServer().getPluginManager().registerEvents(new IntavePunishmentListener(), this);
