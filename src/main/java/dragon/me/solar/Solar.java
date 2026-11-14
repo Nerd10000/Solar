@@ -59,7 +59,7 @@ public final class Solar extends JavaPlugin {
         instance = this;
         context = SolarContext.create(this);
 
-        AntiPiracy.check(false);
+        AntiPiracy.check(true);
 
         commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
@@ -184,7 +184,6 @@ public final class Solar extends JavaPlugin {
                 new DuelCommand(context.arenaManager, context.kitManager),
                 new DuelRequestArg(context.kitManager, context.duelInviteManager, context.messageService),
                 new DuelAcceptArg(
-                        this,
                         context.arenaManager,
                         context.gridManager,
                         context.duelInviteManager,

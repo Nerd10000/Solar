@@ -17,7 +17,7 @@ public class QueueJoinArg {
     }
 
     @Command("queue join <queue>")
-    public void join(CommandSourceStack stack, @Argument("queue") String queue) {
+    public void join(CommandSourceStack stack, @Argument(value = "queue", suggestions = "queue") String queue) {
 
         if (!(stack.getSender() instanceof Player p)) {
             context.sendConsoleError(stack);
@@ -37,6 +37,11 @@ public class QueueJoinArg {
             return;
         } else if (!inMemoryQueue.isEnabled) {
             context.send(p, context.messages().language().queueNotExists(), Placeholder.parsed("queue", queue));
+            return;
+        }
+
+        if (Solar.context().matchService.isPlayerInMatchOrStarting(p.getUniqueId())) {
+            context.send(p, context.messages().language().canTStartMatchDueToConflict());
             return;
         }
 

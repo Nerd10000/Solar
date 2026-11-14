@@ -16,21 +16,17 @@ public class PlayerNaturalRegenListener implements Listener {
     public void onRegen(EntityRegainHealthEvent e) {
 
         if (e.getEntity() instanceof Player p) {
+            InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
 
-            if (Solar.context().matchManager.isPlayerInAMatch(p.getUniqueId())) {
+            if (match != null && match.getStage() == MatchStageEnum.ONGOING) {
 
-                InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
+                InMemoryKit inMemoryKit = Solar.context().kitService.getKit(match.getKit());
 
-                if (match.getStage() == MatchStageEnum.ONGOING) {
+                if (inMemoryKit == null) return;
 
-                    InMemoryKit inMemoryKit = Solar.context().kitService.getKit(match.getKit());
-
-                    if (inMemoryKit == null) return;
-
-                    if (!inMemoryKit.flags.naturalRegeneration()) {
-                        if (e.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED) {
-                            e.setCancelled(true);
-                        }
+                if (!inMemoryKit.flags.naturalRegeneration()) {
+                    if (e.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED) {
+                        e.setCancelled(true);
                     }
                 }
             }
@@ -41,21 +37,17 @@ public class PlayerNaturalRegenListener implements Listener {
     public void onFoodLevelChange(FoodLevelChangeEvent e) {
 
         if (e.getEntity() instanceof Player p) {
+            InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
 
-            if (Solar.context().matchManager.isPlayerInAMatch(p.getUniqueId())) {
+            if (match != null && match.getStage() == MatchStageEnum.ONGOING) {
 
-                InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
+                InMemoryKit inMemoryKit = Solar.context().kitService.getKit(match.getKit());
 
-                if (match.getStage() == MatchStageEnum.ONGOING) {
+                if (inMemoryKit == null) return;
 
-                    InMemoryKit inMemoryKit = Solar.context().kitService.getKit(match.getKit());
+                if (!inMemoryKit.flags.hungerLoss()) {
 
-                    if (inMemoryKit == null) return;
-
-                    if (!inMemoryKit.flags.hungerLoss()) {
-
-                        e.setCancelled(true);
-                    }
+                    e.setCancelled(true);
                 }
             }
         }

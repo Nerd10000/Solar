@@ -18,7 +18,7 @@ public class QueueFinalizeArg {
 
     @Command("queue finalize <name>")
     @Permission("solar.queue.finalize")
-    public void finalize(CommandSourceStack stack, @Argument("name") String name) {
+    public void finalize(CommandSourceStack stack, @Argument(value = "name", suggestions = "queue") String name) {
 
         if (!(stack.getSender() instanceof Player p)) {
 

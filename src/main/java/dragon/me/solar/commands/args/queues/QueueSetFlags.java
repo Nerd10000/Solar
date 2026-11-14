@@ -19,7 +19,7 @@ public class QueueSetFlags {
     @Permission("solar.queue.set-flags")
     public void setFlags(
             CommandSourceStack stack,
-            @Argument("name") String name,
+            @Argument(value = "name", suggestions = "queue") String name,
             @Flag("weight") @Default(value = "None") QueueType weight,
             @Flag("team-size") @Default(value = "1") Integer teamSize,
             @Flag("allow-parties") @Default(value = "false") Boolean allowParties,

@@ -51,6 +51,10 @@ public class KitSetFlagsArg {
             return;
         }
 
+        if (maps == null) {
+            maps = "*";
+        }
+
         List<String> allowedMaps = Arrays.stream(maps.split(","))
                 .map(String::trim)
                 .filter(s -> !s.isEmpty())

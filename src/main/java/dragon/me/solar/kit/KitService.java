@@ -2,10 +2,13 @@ package dragon.me.solar.kit;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.database.models.kits.KitEditingSession;
+import dragon.me.solar.database.models.kits.KitLayout;
 import dragon.me.solar.utils.InventoryUtils;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -59,28 +62,18 @@ public class KitService {
     }
 
     public void applyLayoutKit(Player player, String kitId) {
-        Solar.context()
-                .databaseManager
-                .getLayoutById(player.getUniqueId(), kitId)
-                .thenAccept(kitLayout -> Bukkit.getScheduler().runTask(Solar.instance(), () -> {
-                    if (!player.isOnline()) {
-                        return;
-                    }
-
-                    if (kitLayout == null) {
-                        InMemoryKit kit = Solar.context().kitService.getKit(kitId);
-                        if (kit != null) {
-                            applyKit(player, kit);
-                        }
-                        return;
-                    }
-
+        loadLayout(player.getUniqueId(), kitId).whenComplete((layout, error) -> {
+            if (error != null) {
+                Solar.instance()
+                        .getLogger()
+                        .log(Level.SEVERE, "Failed to load kit layout for " + player.getUniqueId(), error);
+                return;
+            }
+            Bukkit.getScheduler().runTask(Solar.instance(), () -> {
+                if (player.isOnline()) {
                     try {
-                        player.getInventory().clear();
-                        player.getInventory().setStorageContents(InventoryUtils.deserialize(kitLayout.getContents()));
-                        player.getInventory().setArmorContents(InventoryUtils.deserialize(kitLayout.getArmor()));
-                        player.getInventory().setItemInOffHand(InventoryUtils.deserialize(kitLayout.getOffhand())[0]);
-                    } catch (Exception e) {
+                        applyLayoutKit(player, kitId, layout);
+                    } catch (RuntimeException e) {
                         Solar.instance()
                                 .getLogger()
                                 .log(
@@ -88,7 +81,33 @@ public class KitService {
                                         "Failed to apply kit layout for " + player.getUniqueId() + " and kit " + kitId,
                                         e);
                     }
-                }));
+                }
+            });
+        });
+    }
+
+    public CompletableFuture<KitLayout> loadLayout(UUID playerId, String kitId) {
+        return Solar.context().databaseManager.getLayoutById(playerId, kitId);
+    }
+
+    public void applyLayoutKit(Player player, String kitId, KitLayout kitLayout) {
+        if (kitLayout == null) {
+            InMemoryKit kit = kitManager.getKit(kitId);
+            if (kit == null) {
+                throw new IllegalStateException("No such a kit as '" + kitId + "'!");
+            }
+            applyKit(player, kit);
+            return;
+        }
+
+        try {
+            player.getInventory().clear();
+            player.getInventory().setStorageContents(InventoryUtils.deserialize(kitLayout.getContents()));
+            player.getInventory().setArmorContents(InventoryUtils.deserialize(kitLayout.getArmor()));
+            player.getInventory().setItemInOffHand(InventoryUtils.deserialize(kitLayout.getOffhand())[0]);
+        } catch (Exception e) {
+            throw new CompletionException(e);
+        }
     }
 
     public InMemoryKit getKit(String kitId) {

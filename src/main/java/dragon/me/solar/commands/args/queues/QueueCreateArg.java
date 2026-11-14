@@ -20,7 +20,7 @@ public class QueueCreateArg {
     @Permission("solar.queue.create")
     public void create(
             CommandSourceStack stack,
-            @Argument("name") String name,
+            @Argument(value = "name", suggestions = "queue") String name,
             @Argument(value = "kit", suggestions = "kits") String kit) {
 
         if (!(stack.getSender() instanceof Player p)) {

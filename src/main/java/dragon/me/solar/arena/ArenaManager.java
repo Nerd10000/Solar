@@ -68,7 +68,11 @@ public class ArenaManager {
             return eligibleArenas.get(ThreadLocalRandom.current().nextInt(eligibleArenas.size())).name;
         }
 
-        var arena = arenas.get(recoverableMap);
+        String requestedMap = recoverableMap;
+        var arena = arenas.values().stream()
+                .filter(candidate -> candidate.name.equalsIgnoreCase(requestedMap))
+                .findFirst()
+                .orElse(null);
         if (arena == null) {
             return null;
         }

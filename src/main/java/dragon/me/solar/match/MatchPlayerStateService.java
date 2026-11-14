@@ -4,6 +4,8 @@ import dragon.me.solar.Solar;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.match.player.PlayerSnapshot;
 import dragon.me.solar.match.player.TeamPlayer;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
 import org.bukkit.Bukkit;
@@ -14,6 +16,7 @@ import org.bukkit.entity.Player;
 public class MatchPlayerStateService {
     private final Solar plugin;
     private final ConfigManager configManager;
+    private final Map<UUID, PlayerSnapshot> pendingFailedStartRestores = new HashMap<>();
 
     public MatchPlayerStateService(Solar plugin, ConfigManager configManager) {
         this.plugin = plugin;
@@ -65,6 +68,51 @@ public class MatchPlayerStateService {
                                 },
                                 5 * 20L);
             }
+        }
+    }
+
+    public boolean restoreAfterFailedStart(InMemoryMatch match) {
+        boolean restored = true;
+        for (TeamPlayer teamPlayer : match.getMembers()) {
+            PlayerSnapshot snapshot = match.getSavedInventories().get(teamPlayer.uuid());
+            if (snapshot == null) {
+                continue;
+            }
+
+            pendingFailedStartRestores.put(teamPlayer.uuid(), snapshot);
+            Player player = Bukkit.getPlayer(teamPlayer.uuid());
+            if (player == null) {
+                restored = false;
+                continue;
+            }
+
+            if (restorePendingFailedStart(player)) {
+                continue;
+            } else {
+                restored = false;
+            }
+        }
+        return restored;
+    }
+
+    public boolean restorePendingFailedStart(Player player) {
+        UUID playerId = player.getUniqueId();
+        PlayerSnapshot snapshot = pendingFailedStartRestores.get(playerId);
+        if (snapshot == null) {
+            return true;
+        }
+
+        try {
+            snapshot.restoreBeforeFailedMatch(player);
+            pendingFailedStartRestores.remove(playerId);
+            return true;
+        } catch (RuntimeException error) {
+            plugin.getLogger()
+                    .log(
+                            java.util.logging.Level.SEVERE,
+                            "Failed to restore player state after match startup failed for " + playerId,
+                            error);
+            return false;
         }
     }
 
