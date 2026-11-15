@@ -69,7 +69,7 @@ jobs:
           fi
 
       - name: Build
-        run: ./gradlew build
+        run: ./gradlew buildg
 
       # The jar never goes to the public repo. This keeps it as a private artifact
       # so you can download it and upload it to your marketplace.
