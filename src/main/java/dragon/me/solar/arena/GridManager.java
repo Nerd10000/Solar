@@ -3,11 +3,14 @@ package dragon.me.solar.arena;
 import com.sk89q.worldedit.math.BlockVector3;
 import dragon.me.solar.configs.ConfigManager;
 import java.util.ArrayDeque;
+import java.util.HashSet;
 import java.util.Queue;
+import java.util.Set;
 
 public class GridManager {
 
     private final Queue<Integer> freeSlots = new ArrayDeque<>();
+    private final Set<Integer> allocatedSlots = new HashSet<>();
     private final ConfigManager configManager;
     private int nextSlot = 0;
 
@@ -26,13 +29,19 @@ public class GridManager {
     }
 
     public int allocate() {
+        int slot;
         if (!freeSlots.isEmpty()) {
-            return freeSlots.poll();
+            slot = freeSlots.poll();
+        } else {
+            slot = nextSlot++;
         }
-        return nextSlot++;
+        allocatedSlots.add(slot);
+        return slot;
     }
 
     public void free(int slot) {
-        freeSlots.offer(slot);
+        if (allocatedSlots.remove(slot)) {
+            freeSlots.offer(slot);
+        }
     }
 }

@@ -10,6 +10,7 @@ import dragon.me.solar.arena.ArenaManager;
 import dragon.me.solar.arena.GridManager;
 import dragon.me.solar.arena.InMemoryArena;
 import dragon.me.solar.configs.ConfigManager;
+import dragon.me.solar.database.models.kits.KitLayout;
 import dragon.me.solar.hooks.FaweHook;
 import dragon.me.solar.hooks.api.match.MatchImpl;
 import dragon.me.solar.hooks.api.match.TeamImpl;
@@ -22,7 +23,10 @@ import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.match.utils.MatchEndReason;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import dragon.me.solar.queue.InMemoryQueue;
+import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.logging.Level;
 import org.bukkit.*;
 import org.bukkit.command.CommandException;
@@ -65,57 +69,236 @@ public class MatchService {
     }
 
     public void startMatch(InMemoryMatch match, boolean isFFA, @Nullable InMemoryQueue queue) {
+        startMatch(match, isFFA, queue, null);
+    }
+
+    public void startMatch(
+            InMemoryMatch match, boolean isFFA, @Nullable InMemoryQueue queue, @Nullable Runnable onStarted) {
+        boolean firstRound = match.getCurrentRound() == 0;
+        if (match.getGridSlot() < 0
+                || match.getRounds() < 1
+                || match.getMembers().isEmpty()
+                || match.getTeamList().isEmpty()
+                || match.getTeamList().stream()
+                        .anyMatch(team -> team.getMembers().isEmpty())
+                || (!isFFA && match.getTeamList().size() != 2)) {
+            abortMatchStart(match, new IllegalStateException("The match configuration is invalid."));
+            return;
+        }
+        if (firstRound && !matchManager.reserveStartingMembers(match)) {
+            abortMatchStart(match, new IllegalStateException("One or more players are already in a match."));
+            return;
+        }
+
         match.setStage(MatchStageEnum.STARTING);
         match.setFFA(isFFA);
-        // Start the next round.
         match.setCurrentRound(match.getCurrentRound() + 1);
 
-        Bukkit.getPluginManager().callEvent(new MatchRoundStartEvent(new MatchImpl(match)));
+        try {
+            InMemoryKit kit = kitManager.getKit(match.getKit());
+            if (kit == null) {
+                throw new IllegalStateException("No such a kit as '" + match.getKit() + "'!");
+            }
+            if (match.getArenaName() == null) {
+                throw new IllegalStateException("No arena is available for this match.");
+            }
+            BlockVector3 center = gridManager.getCenter(match.getGridSlot());
+            FaweHook.pasteArena(match.getArenaName(), center).whenComplete((success, error) -> {
+                try {
+                    Bukkit.getScheduler()
+                            .runTask(
+                                    Solar.instance(),
+                                    () -> handleArenaPaste(match, kit, isFFA, firstRound, success, error, onStarted));
+                } catch (RuntimeException schedulingError) {
+                    Solar.instance()
+                            .getLogger()
+                            .log(
+                                    Level.SEVERE,
+                                    "Could not schedule match startup for " + match.getUuid(),
+                                    schedulingError);
+                }
+            });
+        } catch (RuntimeException error) {
+            abortMatchStart(match, error);
+        }
+    }
 
-        BlockVector3 center = gridManager.getCenter(match.getGridSlot());
+    public boolean isPlayerInMatchOrStarting(UUID playerId) {
+        return matchManager.isPlayerInAMatch(playerId);
+    }
 
-        FaweHook.pasteArena(match.getArenaName(), center)
-                .thenAccept(success -> {
-                    Bukkit.getScheduler().runTask(Solar.instance(), () -> {
-                        if (!success) {
-                            gridManager.free(match.getGridSlot());
+    public boolean restorePendingPlayerState(Player player) {
+        return playerStateService.restorePendingFailedStart(player);
+    }
 
-                            Solar.instance().getLogger().warning("Failed to paste arena");
+    private void handleArenaPaste(
+            InMemoryMatch match,
+            InMemoryKit kit,
+            boolean isFFA,
+            boolean firstRound,
+            Boolean success,
+            Throwable error,
+            @Nullable Runnable onStarted) {
+        if (error != null || !Boolean.TRUE.equals(success)) {
+            abortMatchStart(
+                    match,
+                    error != null ? error : new IllegalStateException("Arena paste did not complete successfully."));
+            return;
+        }
 
-                            return;
-                        }
+        try {
+            List<TeamPlayer> members = match.getMembers();
+            List<CompletableFuture<KitLayout>> layouts = members.stream()
+                    .map(member -> kitService.loadLayout(member.uuid(), kit.kitId))
+                    .toList();
 
-                        for (TeamPlayer tp : match.getMembers()) {
-                            Solar.context().queueService.leaveAllQueues(tp.uuid());
-                        }
+            CompletableFuture.allOf(layouts.toArray(CompletableFuture[]::new)).whenComplete((ignored, layoutError) -> {
+                try {
+                    Bukkit.getScheduler()
+                            .runTask(
+                                    Solar.instance(),
+                                    () -> finishMatchStartup(
+                                            match, kit, members, layouts, isFFA, firstRound, layoutError, onStarted));
+                } catch (RuntimeException schedulingError) {
+                    Solar.instance()
+                            .getLogger()
+                            .log(
+                                    Level.SEVERE,
+                                    "Could not schedule match setup for " + match.getUuid(),
+                                    schedulingError);
+                    matchManager.remove(match.getUuid());
+                    gridManager.free(match.getGridSlot());
+                }
+            });
+        } catch (RuntimeException layoutLoadError) {
+            abortMatchStart(match, layoutLoadError);
+        }
+    }
 
-                        if (match.getCurrentRound() == 1) {
-                            matchManager.add(match);
-                            playerStateService.saveSnapshots(match);
+    private void finishMatchStartup(
+            InMemoryMatch match,
+            InMemoryKit kit,
+            List<TeamPlayer> members,
+            List<CompletableFuture<KitLayout>> layouts,
+            boolean isFFA,
+            boolean firstRound,
+            Throwable layoutError,
+            @Nullable Runnable onStarted) {
+        if (layoutError != null) {
+            abortMatchStart(match, layoutError);
+            return;
+        }
 
-                            Bukkit.getPluginManager().callEvent(new MatchStartEvent(new MatchImpl(match)));
-                        }
+        try {
+            List<Player> players = members.stream()
+                    .map(member -> Bukkit.getPlayer(member.uuid()))
+                    .toList();
+            if (players.stream().anyMatch(Objects::isNull)) {
+                throw new IllegalStateException("A player left before match setup completed.");
+            }
 
-                        validateAndApplyKit(match);
+            if (firstRound) {
+                playerStateService.saveSnapshots(match);
+            }
 
-                        if (!prepareArena(match, isFFA)) {
-                            return;
-                        }
-                        clearDroppedItems(match);
-                        countdownService.start(match);
-                    });
-                })
-                .exceptionally(throwable -> {
-                    Bukkit.getScheduler().runTask(Solar.instance(), () -> {
-                        gridManager.free(match.getGridSlot());
+            for (int i = 0; i < members.size(); i++) {
+                Player player = players.get(i);
+                kitService.applyLayoutKit(player, kit.kitId, layouts.get(i).join());
+                if (kit.flags.maxHealth() != 20 && kit.flags.maxHealth() != -1) {
+                    player.setMaxHealth(kit.flags.maxHealth());
+                }
+                player.heal(Integer.MAX_VALUE);
+                player.setLevel(0);
+                player.setExp(0);
+                player.setTotalExperience(0);
+                player.setFoodLevel(20);
+            }
 
-                        Solar.instance()
-                                .getLogger()
-                                .log(Level.SEVERE, "Error while pasting arena " + match.getArenaName(), throwable);
-                    });
+            if (!prepareArena(match, isFFA)) {
+                throw new IllegalStateException("Arena preparation failed.");
+            }
 
-                    return null;
-                });
+            clearDroppedItems(match);
+            if (firstRound) {
+                matchManager.add(match);
+                for (TeamPlayer member : members) {
+                    Solar.context().queueService.leaveAllQueues(member.uuid());
+                }
+                Bukkit.getPluginManager().callEvent(new MatchStartEvent(new MatchImpl(match)));
+            }
+
+            Bukkit.getPluginManager().callEvent(new MatchRoundStartEvent(new MatchImpl(match)));
+            countdownService.start(match);
+            if (onStarted != null) {
+                onStarted.run();
+            }
+        } catch (RuntimeException error) {
+            abortMatchStart(match, error);
+        }
+    }
+
+    private void abortMatchStart(InMemoryMatch match, Throwable error) {
+        boolean restored;
+        try {
+            restored = playerStateService.restoreAfterFailedStart(match);
+        } catch (RuntimeException restoreError) {
+            restored = false;
+            error.addSuppressed(restoreError);
+        }
+
+        match.setStage(MatchStageEnum.ENDED);
+        matchManager.remove(match.getUuid());
+
+        try {
+            cleanupArena(match);
+        } catch (RuntimeException cleanupError) {
+            error.addSuppressed(cleanupError);
+            gridManager.free(match.getGridSlot());
+        }
+
+        InMemoryQueue queue = match.getMatchSource();
+        if (queue != null) {
+            List<UUID> restorablePlayers = match.getMembers().stream()
+                    .map(TeamPlayer::uuid)
+                    .filter(playerId -> !matchManager.isPlayerInAMatch(playerId))
+                    .toList();
+            queue.requeueAtFront(restorablePlayers);
+            for (UUID playerId : restorablePlayers) {
+                Player player = Bukkit.getPlayer(playerId);
+                if (player != null) {
+                    try {
+                        Solar.context().queueActionbarService.startActionbar(player, queue);
+                    } catch (RuntimeException actionbarError) {
+                        error.addSuppressed(actionbarError);
+                    }
+                }
+            }
+        }
+
+        for (TeamPlayer member : match.getMembers()) {
+            Player player = Bukkit.getPlayer(member.uuid());
+            if (player != null && !matchManager.isPlayerInAMatch(member.uuid())) {
+                try {
+                    Solar.context()
+                            .messageService
+                            .send(
+                                    player,
+                                    Solar.context().messageService.language().matchStartFailed());
+                } catch (RuntimeException messageError) {
+                    error.addSuppressed(messageError);
+                }
+            }
+        }
+
+        Solar.instance()
+                .getLogger()
+                .log(
+                        Level.SEVERE,
+                        "Failed to start match " + match.getUuid() + "; player state restoration was attempted.",
+                        error);
+        if (restored) {
+            match.getSavedInventories().clear();
+        }
     }
 
     private boolean prepareArena(InMemoryMatch match, boolean isFFA) {
@@ -123,7 +306,6 @@ public class MatchService {
         World world = Bukkit.getWorld("arenas");
 
         if (world == null) {
-            gridManager.free(match.getGridSlot());
             Solar.instance().getLogger().severe("Arena world does not exist!");
             return false;
         }
@@ -133,7 +315,6 @@ public class MatchService {
         BlockVector3 center = gridManager.getCenter(match.getGridSlot());
 
         if (arena == null || arena.spawn1 == null || arena.spawn2 == null) {
-            gridManager.free(match.getGridSlot());
             Solar.instance().getLogger().warning("Arena spawn points missing for " + match.getArenaName());
             return false;
         }
@@ -143,15 +324,16 @@ public class MatchService {
 
         if (!isFFA) {
 
-            teleportTeam(match.getTeamList().get(0), team1Spawn);
-            teleportTeam(match.getTeamList().get(1), team2Spawn);
+            if (match.getTeamList().size() != 2
+                    || !teleportTeam(match.getTeamList().get(0), team1Spawn)
+                    || !teleportTeam(match.getTeamList().get(1), team2Spawn)) {
+                return false;
+            }
 
         } else {
 
             if (arena.center == null) {
                 Solar.instance().getLogger().severe("FFA center is not configured for " + arena.name);
-
-                gridManager.free(match.getGridSlot());
                 return false;
             }
 
@@ -162,8 +344,12 @@ public class MatchService {
                     Player player = Bukkit.getPlayer(member.uuid());
 
                     if (player != null) {
-                        player.teleport(ffaSpawn);
+                        if (!player.teleport(ffaSpawn)) {
+                            return false;
+                        }
                         player.setGameMode(GameMode.SURVIVAL);
+                    } else {
+                        return false;
                     }
                 }
             }
@@ -209,14 +395,15 @@ public class MatchService {
         }
     }
 
-    private void teleportTeam(InMemoryTeam team, Location location) {
+    private boolean teleportTeam(InMemoryTeam team, Location location) {
         for (TeamPlayer teamPlayer : team.getMembers()) {
             Player player = Bukkit.getPlayer(teamPlayer.uuid());
-            if (player != null) {
-                player.setGameMode(GameMode.SURVIVAL);
-                player.teleport(location);
+            if (player == null || !player.teleport(location)) {
+                return false;
             }
+            player.setGameMode(GameMode.SURVIVAL);
         }
+        return true;
     }
 
     public void endMatch(InMemoryMatch match, @Nullable InMemoryTeam winner, MatchEndReason reason) {
@@ -446,7 +633,6 @@ public class MatchService {
                             cleanupArena(match);
                             match.getSavedInventories().clear();
                             matchManager.remove(match.getUuid());
-                            gridManager.free(match.getGridSlot());
                         },
                         20 * 5L);
     }
@@ -454,31 +640,6 @@ public class MatchService {
     public void terminate(InMemoryMatch match) {
 
         finishMatch(match, null, MatchEndReason.TERMINATED);
-    }
-
-    private void validateAndApplyKit(InMemoryMatch match) {
-        for (var teamPlayer : match.getMembers()) {
-            Player player = Bukkit.getPlayer(teamPlayer.uuid());
-            if (player == null) {
-                return;
-            }
-            if (match.getKit() == null) {
-                throw new IllegalStateException("Match has no kit!");
-            }
-
-            InMemoryKit kit = kitManager.getKit(match.getKit());
-            if (kit == null) {
-                throw new IllegalStateException("No such a kit as '" + match.getKit() + "'! ");
-            }
-
-            kitService.applyLayoutKit(player, kit.kitId);
-            if (kit.flags.maxHealth() != 20 && kit.flags.maxHealth() != -1) {
-                player.setMaxHealth(kit.flags.maxHealth());
-            }
-            player.heal(Integer.MAX_VALUE);
-            player.setLevel(0);
-            player.setFoodLevel(20);
-        }
     }
 
     private void cleanupArena(InMemoryMatch match) {

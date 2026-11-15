@@ -42,6 +42,15 @@ public class QueueService {
         if (queue == null) {
             return;
         }
+        if (matchService.isPlayerInMatchOrStarting(playerId)) {
+            Player player = Bukkit.getPlayer(playerId);
+            if (player != null) {
+                var context = Solar.context();
+                String message = context.messageService.language().canTStartMatchDueToConflict();
+                context.messageService.send(player, message);
+            }
+            return;
+        }
         if (queue.queue.contains(playerId)) return;
 
         // Elo requirement
@@ -111,9 +120,38 @@ public class QueueService {
 
         if (queue != null) {
 
+            if (queue.flags == null || queue.flags.teamSize() < 1) {
+                Solar.instance()
+                        .getLogger()
+                        .warning("Failed to start queue match: invalid team size for " + queue.name);
+                return;
+            }
             if (!queue.isEnoughForNextMatch(queue.flags.teamSize())) {
                 return;
             }
+            var kit = Solar.context().kitManager.getKit(queue.kitId);
+            String arenaName = kit == null ? null : Solar.context().arenaManager.resolveArenaName("random", kit);
+            if (arenaName == null) {
+                Solar.instance()
+                        .getLogger()
+                        .warning("Failed to start queue match: no valid kit or arena is " + "available for "
+                                + queue.name);
+                queue.queue.forEach(playerId -> {
+                    Player player = Bukkit.getPlayer(playerId);
+                    if (player != null) {
+                        Solar.context()
+                                .messageService
+                                .send(
+                                        player,
+                                        Solar.context()
+                                                .messageService
+                                                .language()
+                                                .matchStartFailed());
+                    }
+                });
+                return;
+            }
+
             List<UUID> players = Arrays.asList(queue.getNextParticipants(queue.flags.teamSize() * 2));
 
             List<List<UUID>> teams = new ArrayList<>();
@@ -160,26 +198,28 @@ public class QueueService {
 
             if (slot < 0) {
                 Solar.instance().getLogger().warning("Failed to start a queue match: no available grid!");
+                queue.requeueAtFront(players);
+                for (UUID playerId : players) {
+                    Player player = Bukkit.getPlayer(playerId);
+                    if (player != null) {
+                        Solar.context()
+                                .messageService
+                                .send(
+                                        player,
+                                        Solar.context()
+                                                .messageService
+                                                .language()
+                                                .matchStartFailed());
+                    }
+                }
                 return;
             }
 
-            match.setArenaName(Solar.context()
-                    .arenaManager
-                    .resolveArenaName(
-                            match.getArenaName(), Solar.context().kitManager.getKit(match.getKit())));
+            match.setArenaName(arenaName);
             match.setGridSlot(slot);
-
-            matchService.startMatch(match, false, queue);
-
             match.setMatchSource(queue);
 
-            for (TeamPlayer tp : match.getMembers()) {
-                Player player = Bukkit.getPlayer(tp.uuid());
-
-                if (player == null) continue;
-
-                Solar.context().queueActionbarService.stopActionbar(player, queue);
-            }
+            matchService.startMatch(match, false, queue);
         }
     }
 }

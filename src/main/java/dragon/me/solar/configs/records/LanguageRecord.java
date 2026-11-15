@@ -121,7 +121,8 @@ public record LanguageRecord(
         @Setting("lost-elo") String lostElo,
         @Setting("match-starting-message") String matchStartingMessage,
         @Setting("queue-time-format") String queueTimeFormat,
-        @Setting("not-enough-elo-for-queue") String notEnoughEloForQueue) {
+        @Setting("not-enough-elo-for-queue") String notEnoughEloForQueue,
+        @Setting("match-start-failed") String matchStartFailed) {
 
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
@@ -274,5 +275,6 @@ public record LanguageRecord(
             "lost",
             "<gray>Match starts in <color:#FCD05C><count></color>...</gray>",
             "%mm %ss",
-            "<prefix><red>You don't have any ELO to join this queue! Train more and comeback when you have <elo>!</red>");
+            "<prefix><red>You don't have any ELO to join this queue! Train more and comeback when you have <elo>!</red>",
+            "<prefix><red>The match could not be started and no match result was recorded. Your inventory, XP, and player state should be unchanged; contact staff if anything is missing.</red>");
 }

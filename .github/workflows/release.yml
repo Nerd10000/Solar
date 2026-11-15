@@ -1,0 +1,87 @@
+name: Release
+
+# Thank you papa Claude :)
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+env:
+  # The public repo that holds only release entries (no jar). Replace OWNER/PUBLIC-REPO.
+  PUBLIC_REPO: Nerd10000/Solar-vcs
+
+  # How long GitHub keeps the built jar as a downloadable workflow artifact.
+  JAR_RETENTION_DAYS: 30
+
+jobs:
+  release:
+    # Only run when the PR was actually merged, not just closed
+    if: github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Read version from build.gradle
+        id: version
+        run: |
+          # Matches: version = '1.2.0'  /  version '1.2.0'  /  version = "1.2.0"  (also build.gradle.kts)
+          FILE=$(ls build.gradle.kts build.gradle 2>/dev/null | head -n 1)
+          VERSION=$(sed -nE "s/^[[:space:]]*version[[:space:]]*=?[[:space:]]*['\"]([^'\"]+)['\"].*/\1/p" "$FILE" | head -n 1)
+          if [ -z "$VERSION" ]; then
+            echo "Could not find a version line in $FILE" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Fail if this version was already released
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if gh release view "$TAG" --repo "$PUBLIC_REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists in $PUBLIC_REPO. Bump the version in build.gradle." >&2
+            exit 1
+          fi
+
+      - name: Write patch notes from the PR description
+        env:
+          # Passed via env, never interpolated into the script, so PR text can't inject commands
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          if [ -z "$PR_BODY" ]; then
+            printf '%s\n' "$PR_TITLE" > notes.md
+          else
+            printf '%s\n' "$PR_BODY" | tr -d '\r' > notes.md
+          fi
+
+      - name: Build
+        run: ./gradlew build
+
+      # The jar never goes to the public repo. This keeps it as a private artifact
+      # so you can download it and upload it to your marketplace.
+      - name: Keep the jar as a private artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plugin-${{ steps.version.outputs.version }}
+          path: build/libs/*.jar
+          retention-days: ${{ env.JAR_RETENTION_DAYS }}
+
+      - name: Create release in the public repo
+        env:
+          GH_TOKEN: ${{ secrets.PUBLIC_REPO_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --repo "$PUBLIC_REPO" \
+            --title "$TAG" \
+            --notes-file notes.md

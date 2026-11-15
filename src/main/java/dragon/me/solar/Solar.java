@@ -3,6 +3,7 @@ package dragon.me.solar;
 import dragon.me.solar.api.SolarAPI;
 import dragon.me.solar.application.AntiPiracy;
 import dragon.me.solar.application.SolarContext;
+import dragon.me.solar.application.UpdateChecker;
 import dragon.me.solar.arena.DupeArenaGenerator;
 import dragon.me.solar.commands.*;
 import dragon.me.solar.commands.args.arena.*;
@@ -33,7 +34,7 @@ import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
 
-public final class Solar extends JavaPlugin {
+public class Solar extends JavaPlugin {
 
     private static Solar instance;
 
@@ -83,6 +84,8 @@ public final class Solar extends JavaPlugin {
 
         solarAPI = new SolarApiImpl();
         Bukkit.getServicesManager().register(SolarAPI.class, solarAPI, this, ServicePriority.Normal);
+
+        new UpdateChecker(this).check(); // Check for updates
     }
 
     @Override
@@ -184,7 +187,6 @@ public final class Solar extends JavaPlugin {
                 new DuelCommand(context.arenaManager, context.kitManager),
                 new DuelRequestArg(context.kitManager, context.duelInviteManager, context.messageService),
                 new DuelAcceptArg(
-                        this,
                         context.arenaManager,
                         context.gridManager,
                         context.duelInviteManager,

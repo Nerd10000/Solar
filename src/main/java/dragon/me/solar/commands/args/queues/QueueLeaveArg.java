@@ -15,7 +15,7 @@ public class QueueLeaveArg {
     }
 
     @Command("queue leave <queue>")
-    public void leave(CommandSourceStack stack, @Argument("queue") String queue) {
+    public void leave(CommandSourceStack stack, @Argument(value = "queue", suggestions = "queue") String queue) {
 
         if (!(stack.getSender() instanceof Player p)) {
             context.sendConsoleError(stack);

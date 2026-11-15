@@ -28,9 +28,8 @@ public class ItemStackSerializer implements TypeSerializer<ItemStack> {
 
         try {
             return ItemStack.deserializeBytes(DECODER.decode(value));
-        } catch (IllegalArgumentException exception) {
-            exception.printStackTrace();
-            throw new SerializationException("Failed to deserialize ItemStack");
+        } catch (RuntimeException exception) {
+            throw new SerializationException(type, exception);
         }
     }
 

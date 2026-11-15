@@ -3,6 +3,7 @@ package dragon.me.solar.queue;
 import dragon.me.solar.configs.records.QueueFlagsRecord;
 import dragon.me.solar.configs.records.QueueRecord;
 import java.util.ArrayDeque;
+import java.util.Collection;
 import java.util.Queue;
 import java.util.UUID;
 
@@ -34,6 +35,18 @@ public class InMemoryQueue {
 
     public void leave(UUID uuid) {
         queue.remove(uuid);
+    }
+
+    public void requeueAtFront(Collection<UUID> players) {
+        ArrayDeque<UUID> restored = new ArrayDeque<>();
+        for (UUID player : players) {
+            if (!queue.contains(player) && !restored.contains(player)) {
+                restored.offer(player);
+            }
+        }
+        restored.addAll(queue);
+        queue.clear();
+        queue.addAll(restored);
     }
 
     public UUID[] getNextParticipants(int amount) {

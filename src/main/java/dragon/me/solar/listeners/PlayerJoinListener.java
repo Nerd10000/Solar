@@ -26,6 +26,18 @@ public class PlayerJoinListener implements Listener {
 
         Player p = e.getPlayer();
 
+        if (!Solar.context().matchService.restorePendingPlayerState(p)) {
+            Solar.context()
+                    .messageService
+                    .send(p, Solar.context().messageService.language().matchStartFailed());
+        }
+
+        for (var queue : Solar.context().queueManager.queueManagerMap.values()) {
+            if (queue.inQueue(p.getUniqueId())) {
+                Solar.context().queueActionbarService.startActionbar(p, queue);
+            }
+        }
+
         if (configManager.settingsRecord().lobbyRecord() == null) return;
 
         if (!configManager.settingsRecord().teleportToLobbyOnJoin()) return;
