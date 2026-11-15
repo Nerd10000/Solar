@@ -104,7 +104,7 @@ dependencies {
 	implementation("com.mysql:mysql-connector-j:26.10.0")
 
 
-	compileOnly 'com.mchange:c3p0:0.10.1'
+	compileOnly 'com.mchange:c3p0:0.14.0'
 
 	// Source: https://mvnrepository.com/artifact/junit/junit
 	testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
