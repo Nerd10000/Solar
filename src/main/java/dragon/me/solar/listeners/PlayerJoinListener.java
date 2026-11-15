@@ -1,6 +1,7 @@
 package dragon.me.solar.listeners;
 
 import dragon.me.solar.Solar;
+import dragon.me.solar.application.UpdateChecker;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.database.DatabaseManager;
 import dragon.me.solar.database.models.PlayerStat;
@@ -25,6 +26,15 @@ public class PlayerJoinListener implements Listener {
     public void onJoin(PlayerJoinEvent e) {
 
         Player p = e.getPlayer();
+
+        if (p.hasPermission("solar.update.notify") && UpdateChecker.updateAvailable) {
+            Solar.context()
+                    .messageService
+                    .send(
+                            p,
+                            "<prefix><gray>Hey! We noticed you are using an older version of the plugin! <color:#FCD05C>Please download the plugin from BuiltByBit to receive support and to avoid bugs!</color:#FCD05C> <i>(latest: "
+                                    + UpdateChecker.latestVersion + ")</i></gray>");
+        }
 
         if (!Solar.context().matchService.restorePendingPlayerState(p)) {
             Solar.context()
