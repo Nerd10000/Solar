@@ -270,7 +270,7 @@ tasks.shadowJar {
  * Output:
  * build/libs/Solar-1.0.0-obf.jar
  */
-def zuluJavaHome = file("C:/Program Files/Zulu/zulu-25")
+def javaHome = file(System.getProperty("java.home"))
 
 tasks.register("proguard", ProGuardTask) {
 	dependsOn(tasks.named("shadowJar"))
@@ -281,14 +281,14 @@ tasks.register("proguard", ProGuardTask) {
 
 	outjars(file("$buildDir/libs/${project.name}-${version}-obf.jar"))
 
-	// JDK 25 modules
-	fileTree("${zuluJavaHome}/jmods") {
+	// Use the JDK running Gradle
+	fileTree("${javaHome}/jmods") {
 		include("*.jmod")
 	}.files.each { jmod ->
 		libraryjars(
-			jmod,
-			jarfilter: "!**.jar",
-			filter: "!module-info.class"
+				jmod,
+				jarfilter: "!**.jar",
+				filter: "!module-info.class"
 		)
 	}
 
