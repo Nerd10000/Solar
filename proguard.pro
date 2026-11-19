@@ -62,17 +62,9 @@
 -repackageclasses 'dragon.me.solar'
 -allowaccessmodification
 
-# Optimizations
--mergeinterfacesaggressively
--optimizeaggressively
 
 
-# =========================
-# Optimization
-# =========================
 
--optimizationpasses 5
--allowaccessmodification
 
 # Don't optimize these packages initially
 -keep,allowoptimization class dragon.me.solar.Solar {

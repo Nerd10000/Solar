@@ -81,4 +81,8 @@ public class ArenaManager {
                 || kit.flags.maps().stream().anyMatch(allowedMap -> allowedMap.equalsIgnoreCase(arena.name));
         return allowed ? arena.name : null;
     }
+
+    public void deleteArena(InMemoryArena arena) {
+        ARENAS.remove(arena.name);
+    }
 }

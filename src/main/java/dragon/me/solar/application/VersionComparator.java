@@ -1,12 +1,18 @@
 package dragon.me.solar.application;
 
+import java.util.Locale;
 import java.util.Map;
 
-/** Pure version comparison with no Bukkit dependency, so it can be unit tested in isolation. */
+/**
+ * Pure version comparison with no Bukkit dependency.
+ *
+ * Supports versions such as:
+ * 0.1.3.snapshot.1
+ * 0.1.3.beta.2
+ * 0.1.3.rc.1
+ * 0.1.3.release.1
+ */
 public final class VersionComparator {
-
-    /** Word segments are ranked so "0.1.3.release.3" sorts after "0.1.3.beta.3". */
-    private static final int RANK_UNKNOWN = 0; // Unknown words rank lowest, so we never nag by mistake
 
     private static final Map<String, Integer> WORD_RANK = Map.of(
             "snapshot", 1,
@@ -16,44 +22,68 @@ public final class VersionComparator {
             "rc", 4,
             "release", 5);
 
-    /** Segments are separated by dots or dashes. */
     private static final String SEPARATOR_REGEX = "[.\\-]";
-
-    /** Cap on digits per segment so Integer.parseInt can never overflow. */
-    private static final int MAX_DIGITS = 9;
 
     private VersionComparator() {}
 
-    /** Returns true if {@code latest} is strictly newer than {@code current}. Ignores a leading "v". */
+    /**
+     * Returns true if latest is strictly newer than current.
+     * Ignores a leading v/V.
+     */
     public static boolean isNewer(String current, String latest) {
-        int[] a = toNumbers(current);
-        int[] b = toNumbers(latest);
+        String[] a = normalize(current);
+        String[] b = normalize(latest);
+
         int length = Math.max(a.length, b.length);
+
         for (int i = 0; i < length; i++) {
-            int x = i < a.length ? a[i] : 0; // Missing segments count as 0
-            int y = i < b.length ? b[i] : 0;
-            if (x != y) return y > x;
+            String x = i < a.length ? a[i] : "0";
+            String y = i < b.length ? b[i] : "0";
+
+            int comparison = compareSegment(x, y);
+
+            if (comparison != 0) {
+                return comparison < 0;
+            }
         }
+
         return false;
     }
 
-    /** Numbers stay numbers, words become their rank. Position in the string is what matters. */
-    private static int[] toNumbers(String version) {
-        String cleaned = version == null ? "" : version.trim().replaceFirst("^[vV]", "");
-        if (cleaned.isEmpty()) return new int[] {0};
-
-        String[] parts = cleaned.split(SEPARATOR_REGEX);
-        int[] result = new int[parts.length];
-        for (int i = 0; i < parts.length; i++) {
-            result[i] = toNumber(parts[i]);
+    private static String[] normalize(String version) {
+        if (version == null || version.isBlank()) {
+            return new String[] {"0"};
         }
-        return result;
+
+        String cleaned = version.trim().replaceFirst("^[vV]", "");
+
+        return cleaned.toLowerCase(Locale.ROOT).split(SEPARATOR_REGEX);
     }
 
-    private static int toNumber(String part) {
-        if (part.matches("\\d{1," + MAX_DIGITS + "}")) {
-            return Integer.parseInt(part);
+    private static int compareSegment(String a, String b) {
+        boolean aNumeric = a.matches("\\d+");
+        boolean bNumeric = b.matches("\\d+");
+
+        if (aNumeric && bNumeric) {
+            return compareNumbers(a, b);
         }
-        return WORD_RANK.getOrDefault(part.toLowerCase(), RANK_UNKNOWN);
+
+        if (aNumeric != bNumeric) {
+            return aNumeric ? 1 : -1;
+        }
+
+        int aRank = WORD_RANK.getOrDefault(a, 0);
+        int bRank = WORD_RANK.getOrDefault(b, 0);
+
+        return Integer.compare(aRank, bRank);
+    }
+
+    private static int compareNumbers(String a, String b) {
+        a = a.replaceFirst("^0+(?!$)", "");
+        b = b.replaceFirst("^0+(?!$)", "");
+
+        int lengthComparison = Integer.compare(a.length(), b.length());
+
+        return lengthComparison != 0 ? lengthComparison : a.compareTo(b);
     }
 }

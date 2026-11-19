@@ -160,6 +160,39 @@ public class ConfigManager {
         }
     }
 
+    public void deleteArena(ArenaRecord record) {
+
+        arenasRecord = arenasRecord.removeArena(record);
+
+        try {
+            arenaLoader.save(arenasRecord);
+        } catch (ConfigurateException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void deleteKit(KitRecord record) {
+
+        kitsRecord = kitsRecord.removeKit(record);
+
+        try {
+            kitLoader.save(kitsRecord);
+        } catch (ConfigurateException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void deleteQueue(QueueRecord record) {
+
+        queuesRecord = queuesRecord.removeQueue(record);
+
+        try {
+            queuesLoader.save(queuesRecord);
+        } catch (ConfigurateException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public Location getLobbyLocation() {
         LobbyRecord lobby = settingsRecord.lobbyRecord();
         if (lobby == null || lobby.name() == null) {
