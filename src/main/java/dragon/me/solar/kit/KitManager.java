@@ -43,6 +43,10 @@ public class KitManager {
         return kits.get(kitId);
     }
 
+    public void deleteKit(String kitId) {
+        kits.remove(kitId);
+    }
+
     public Map<String, InMemoryKit> getKits() {
         return Map.copyOf(kits);
     }

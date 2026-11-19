@@ -122,7 +122,10 @@ public record LanguageRecord(
         @Setting("match-starting-message") String matchStartingMessage,
         @Setting("queue-time-format") String queueTimeFormat,
         @Setting("not-enough-elo-for-queue") String notEnoughEloForQueue,
-        @Setting("match-start-failed") String matchStartFailed) {
+        @Setting("match-start-failed") String matchStartFailed,
+        @Setting("arena-deleted") String arenaDeleted,
+        @Setting("kit-deleted") String kitDeleted,
+        @Setting("queue-deleted") String queueDeleted) {
 
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
@@ -276,5 +279,8 @@ public record LanguageRecord(
             "<gray>Match starts in <color:#FCD05C><count></color>...</gray>",
             "%mm %ss",
             "<prefix><red>You don't have any ELO to join this queue! Train more and comeback when you have <elo>!</red>",
-            "<prefix><red>The match could not be started and no match result was recorded. Your inventory, XP, and player state should be unchanged; contact staff if anything is missing.</red>");
+            "<prefix><red>The match could not be started and no match result was recorded. Your inventory, XP, and player state should be unchanged; contact staff if anything is missing.</red>",
+            "<prefix><gray><color:#FCD05C><arena></color:#FCD05C> has been deleted!</gray>",
+            "<prefix><gray><color:#FCD05C><kit></color:#FCD05C> has been deleted!</gray>",
+            "<prefix><gray><color:#FCD05C><queue></color:#FCD05C> has been deleted!</gray>");
 }

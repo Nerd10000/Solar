@@ -60,7 +60,7 @@ public class Solar extends JavaPlugin {
         instance = this;
         context = SolarContext.create(this);
 
-        AntiPiracy.check(false);
+        AntiPiracy.check(BuildConfig.DEV_BUILD);
 
         commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
@@ -223,7 +223,10 @@ public class Solar extends JavaPlugin {
                 new QueueToggleArg(queueCommandContext),
                 new KitEditArg(kitCommandContext),
                 new KitSaveArg(kitCommandContext),
-                new KitResetArg(kitCommandContext));
+                new KitResetArg(kitCommandContext),
+                new ArenaDeleteArg(context),
+                new KitDeleteArg(context),
+                new QueueDeleteArg(context));
     }
 
     private void registerListeners() {

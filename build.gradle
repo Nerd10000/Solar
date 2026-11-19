@@ -26,7 +26,7 @@ configurations {
 	}
 }
 group = 'dragon.me'
-version = '0.1.4.release.1'
+version = '0.1.5.release.1'
 
 repositories {
 	mavenCentral()
@@ -122,6 +122,77 @@ dependencies {
 	// Source: https://mvnrepository.com/artifact/org.junit.platform/junit-platform-launcher
 	testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
 }
+
+sourceSets {
+	dev {
+		java.srcDir 'src/main/java'
+		java.srcDir layout.buildDirectory.dir('generated/dev/java')
+		resources.srcDir 'src/main/resources'
+	}
+
+	release {
+		java.srcDir 'src/main/java'
+		java.srcDir layout.buildDirectory.dir('generated/release/java')
+		resources.srcDir 'src/main/resources'
+	}
+}
+
+configurations {
+	devImplementation.extendsFrom implementation
+	devCompileOnly.extendsFrom compileOnly
+	devRuntimeOnly.extendsFrom runtimeOnly
+
+	releaseImplementation.extendsFrom implementation
+	releaseCompileOnly.extendsFrom compileOnly
+	releaseRuntimeOnly.extendsFrom runtimeOnly
+}
+
+// Generate independent BuildConfig classes.
+def registerBuildConfig = { String variant, boolean devBuild ->
+	def outputDir = layout.buildDirectory.dir("generated/${variant}/java")
+
+	tasks.register("generate${variant.capitalize()}BuildConfig") {
+		def outputFile = outputDir.get().file(
+				'dragon/me/solar/BuildConfig.java'
+		)
+
+		outputs.file(outputFile)
+
+		doLast {
+			def file = outputFile.asFile
+			file.parentFile.mkdirs()
+
+			file.text = """package dragon.me.solar;
+
+public final class BuildConfig {
+	public static final boolean DEV_BUILD = ${devBuild};
+
+	private BuildConfig() {}
+}
+"""
+		}
+	}
+}
+
+def devConfig = registerBuildConfig('dev', true)
+def releaseConfig = registerBuildConfig('release', false)
+
+sourceSets.dev.java.srcDir(
+		layout.buildDirectory.dir('generated/dev/java')
+)
+
+sourceSets.release.java.srcDir(
+		layout.buildDirectory.dir('generated/release/java')
+)
+
+tasks.named('compileDevJava') {
+	dependsOn devConfig
+}
+
+tasks.named('compileReleaseJava') {
+	dependsOn releaseConfig
+}
+
 tasks.test {
 
 	useJUnitPlatform()
@@ -189,16 +260,66 @@ tasks.withType(JavaCompile).configureEach {
 	}
 }
 
-processResources {
-	def props = [version: version]
+['dev', 'release'].each { variant ->
+	tasks.named("process${variant.capitalize()}Resources") {
+		def props = [version: project.version]
 
-	inputs.properties props
-	filteringCharset 'UTF-8'
+		inputs.properties props
+		filteringCharset = 'UTF-8'
 
-	filesMatching('plugin.yml') {
-		expand props
+		filesMatching('plugin.yml') {
+			expand props
+		}
 	}
 }
+def shadowJarClass = tasks.named('shadowJar').get().class
+
+tasks.register('devShadowJar', shadowJarClass) {
+	dependsOn tasks.named('devClasses')
+
+	archiveBaseName.set('Solar')
+	archiveVersion.set(project.version.toString())
+	archiveClassifier.set('dev-input')
+
+	from sourceSets.dev.output
+
+	configurations = [
+			project.configurations.devRuntimeClasspath
+	]
+
+	exclude(
+			'META-INF/*.SF',
+			'META-INF/*.DSA',
+			'META-INF/*.RSA',
+			'META-INF/SIG-*'
+	)
+
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.register('releaseShadowJar', shadowJarClass) {
+	dependsOn tasks.named('releaseClasses')
+
+	archiveBaseName.set('Solar')
+	archiveVersion.set(project.version.toString())
+	archiveClassifier.set('release-input')
+
+	from sourceSets.release.output
+
+	configurations = [
+			project.configurations.releaseRuntimeClasspath
+	]
+
+	exclude(
+			'META-INF/*.SF',
+			'META-INF/*.DSA',
+			'META-INF/*.RSA',
+			'META-INF/SIG-*'
+	)
+
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
 tasks.jar {
 	archiveBaseName.set("Solar")
 	archiveVersion.set(project.version.toString())
@@ -221,26 +342,28 @@ tasks {
 def testDir = file("C:\\Workspace\\Szerverek\\Dragon's Test server")
 
 
-tasks.register("copyToTestServer") {
-	dependsOn(tasks.named("proguard"))
+tasks.register('copyToTestServer') {
+	dependsOn 'devProguard'
 
-	description = "Copies the obfuscated JAR to the test server's plugins folder."
+	description = 'Copies the development JAR to the test server.'
 
 	doLast {
-		def pluginsDir = new File(testDir, "plugins")
+		def pluginsDir = new File(testDir, 'plugins')
 
 		if (!pluginsDir.exists()) {
 			throw new GradleException(
-				"Plugins directory does not exist: ${pluginsDir}"
+					"Plugins directory does not exist: ${pluginsDir}"
 			)
 		}
 
 		copy {
-			from file("$buildDir/libs/${project.name}-${version}-obf.jar")
+			from layout.buildDirectory.file(
+					"libs/${project.name}-${project.version}-dev.jar"
+			)
 			into pluginsDir
 		}
 
-		println "Copied ${project.name}-${version}-obf.jar to ${pluginsDir}"
+		println "Copied Solar development build to ${pluginsDir}"
 	}
 }
 
@@ -251,15 +374,6 @@ tasks.register("runTestServer", Exec) {
 	commandLine("cmd", "/c", "run.bat")
 }
 
-/*
- * Shadow JAR
- *
- * Creates:
- * build/libs/Solar-1.0.0.jar
- */
-tasks.shadowJar {
-	archiveClassifier.set("")
-}
 
 /*
  * ProGuard
@@ -272,27 +386,67 @@ tasks.shadowJar {
  */
 def javaHome = file(System.getProperty("java.home"))
 
-tasks.register("proguard", ProGuardTask) {
-	dependsOn(tasks.named("shadowJar"))
 
-	configuration(file("proguard.pro"))
+def configureProGuard = { task, shadowTask, classifier ->
+	task.dependsOn shadowTask
 
-	injars(tasks.named("shadowJar").flatMap { it.archiveFile })
+	task.configuration(file('proguard.pro'))
 
-	outjars(file("$buildDir/libs/${project.name}-${version}-obf.jar"))
+	task.injars(
+			tasks.named(shadowTask).flatMap {
+				it.archiveFile
+			}
+	)
 
-	// Use the JDK running Gradle
+	def outputName = "${project.name}-${project.version}"
+
+	if (classifier) {
+		outputName += "-${classifier}"
+	}
+
+	outputName += '.jar'
+
+	task.outjars(
+			layout.buildDirectory.file("libs/${outputName}")
+	)
+
+	// JDK libraries
 	fileTree("${javaHome}/jmods") {
-		include("*.jmod")
+		include '*.jmod'
 	}.files.each { jmod ->
-		libraryjars(
+		task.libraryjars(
 				jmod,
-				jarfilter: "!**.jar",
-				filter: "!module-info.class"
+				jarfilter: '!**.jar',
+				filter: '!module-info.class'
 		)
 	}
 
+	// Compile-only dependencies (Paper, FAWE, etc.)
 	configurations.proguardLibrary.resolve().each { dependency ->
-		libraryjars(dependency)
+		task.libraryjars(dependency)
 	}
+}
+
+tasks.register('devProguard', ProGuardTask) {
+	configureProGuard(delegate, 'devShadowJar', 'dev')
+}
+
+tasks.register('releaseProguard', ProGuardTask) {
+	configureProGuard(delegate, 'releaseShadowJar', '')
+}
+
+// Keep compatibility with your existing "proguard" task name.
+tasks.register('proguard') {
+	dependsOn 'releaseProguard'
+}
+
+tasks.register('buildVariants') {
+	group = 'build'
+	description = 'Builds both development and release variants.'
+
+	dependsOn 'devProguard', 'releaseProguard'
+}
+
+tasks.named('build') {
+	dependsOn 'releaseProguard'
 }

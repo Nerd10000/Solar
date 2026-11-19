@@ -18,4 +18,16 @@ public record ArenasRecord(@Setting("arenas") Map<String, ArenaRecord> arenas) {
 
         return new ArenasRecord(temp);
     }
+
+    public ArenasRecord removeArena(ArenaRecord record) {
+        Map<String, ArenaRecord> temp = new HashMap<>(arenas());
+
+        if (!temp.containsKey(record.name())) {
+            return new ArenasRecord(temp);
+        }
+
+        temp.remove(record.name());
+
+        return new ArenasRecord(temp);
+    }
 }

@@ -5,11 +5,17 @@ import org.bukkit.Bukkit;
 
 public class AntiPiracy {
 
-    private static final String fromBBB = "%%__BUILTBYBIT__%%";
+    private static final String builtByBit = "%%__BUILTBYBIT__%%";
+    private static final String user = "%%__USER__%%";
+    private static final String username = "%%__USERNAME__%%";
+    private static final String nonce = "%%__NONCE__%%";
+    private static final String resource = "%%__RESOURCE__%%";
+    private static final String polymart = "%%__LICENSE__%%";
+    private static final String timestamp = "%%__TIMESTAMP__%%";
 
     public static void check(boolean devBuild) {
 
-        if (!fromBBB.equalsIgnoreCase("true") && !devBuild) {
+        if (!(builtByBit.equalsIgnoreCase("true") || !polymart.equals("%%__LICENSE__%%")) && !devBuild) {
             Solar.instance().getLogger().severe("Solar could not be started!");
             Solar.instance().getLogger().severe("Solar could not verify this installation.");
             Solar.instance()

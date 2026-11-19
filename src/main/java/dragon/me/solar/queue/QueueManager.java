@@ -40,4 +40,8 @@ public class QueueManager {
 
         return true;
     }
+
+    public void deleteQueue(InMemoryQueue queue) {
+        queueManagerMap.remove(queue.name);
+    }
 }

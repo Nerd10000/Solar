@@ -18,4 +18,13 @@ public record QueuesRecord(@Setting("queues") Map<String, QueueRecord> queues) {
 
         return new QueuesRecord(temp);
     }
+
+    public QueuesRecord removeQueue(QueueRecord queue) {
+
+        HashMap<String, QueueRecord> temp = new HashMap<>(queues());
+
+        temp.remove(queue.name());
+
+        return new QueuesRecord(temp);
+    }
 }

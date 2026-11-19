@@ -17,4 +17,11 @@ public record KitsRecord(@Setting("kits") Map<String, KitRecord> kits) {
 
         return new KitsRecord(temp);
     }
+
+    public KitsRecord removeKit(KitRecord record) {
+        Map<String, KitRecord> temp = new HashMap<>(kits());
+
+        temp.remove(record.id());
+        return new KitsRecord(temp);
+    }
 }
