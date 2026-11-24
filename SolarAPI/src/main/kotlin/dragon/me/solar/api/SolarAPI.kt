@@ -41,6 +41,6 @@ interface SolarAPI {
 
     companion object {
         /** Current public API semantic version. */
-        const val API_VERSION: String = "1.0.0"
+        const val API_VERSION: String = "2.0.1"
     }
 }
