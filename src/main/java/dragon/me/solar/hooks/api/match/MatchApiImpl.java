@@ -4,9 +4,9 @@ import dragon.me.solar.api.match.Match;
 import dragon.me.solar.api.match.MatchAPI;
 import dragon.me.solar.hooks.api.ApiThreadGuard;
 import dragon.me.solar.match.MatchManager;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.List;
 
 public final class MatchApiImpl implements MatchAPI {
 

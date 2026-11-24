@@ -2,12 +2,12 @@ package dragon.me.solar.hooks.api.queue;
 
 import dragon.me.solar.api.queue.Queue;
 import dragon.me.solar.api.queue.QueueAPI;
-import dragon.me.solar.queue.QueueManager;
-import dragon.me.solar.queue.QueueService;
 import dragon.me.solar.api.queue.QueueJoinResult;
 import dragon.me.solar.hooks.api.ApiThreadGuard;
-import java.util.Optional;
+import dragon.me.solar.queue.QueueManager;
+import dragon.me.solar.queue.QueueService;
 import java.util.List;
+import java.util.Optional;
 
 public class QueueApiImpl implements QueueAPI {
 
@@ -28,7 +28,9 @@ public class QueueApiImpl implements QueueAPI {
     @Override
     public List<Queue> getQueues() {
         ApiThreadGuard.requireServerThread("Queue lookup");
-        return queueManager.queueManagerMap.values().stream().<Queue>map(QueueImpl::new).toList();
+        return queueManager.queueManagerMap.values().stream()
+                .<Queue>map(QueueImpl::new)
+                .toList();
     }
 
     @Override

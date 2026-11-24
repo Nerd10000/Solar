@@ -1,10 +1,10 @@
 package dragon.me.solar.kit;
 
-import dragon.me.solar.configs.records.KitRecord;
-import dragon.me.solar.configs.records.KitFlagsRecord;
 import dragon.me.solar.api.flags.FlagRegistry;
-import dragon.me.solar.api.kit.KitFlags;
 import dragon.me.solar.api.kit.KitFlagKeys;
+import dragon.me.solar.api.kit.KitFlags;
+import dragon.me.solar.configs.records.KitFlagsRecord;
+import dragon.me.solar.configs.records.KitRecord;
 import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;

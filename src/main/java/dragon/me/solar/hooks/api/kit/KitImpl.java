@@ -4,8 +4,8 @@ import dragon.me.solar.api.kit.Kit;
 import dragon.me.solar.api.kit.KitFlags;
 import dragon.me.solar.kit.InMemoryKit;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Collections;
+import java.util.List;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
@@ -64,8 +64,7 @@ public class KitImpl implements Kit {
     }
 
     private static List<ItemStack> copyItems(List<ItemStack> items) {
-        return Collections.unmodifiableList(items.stream()
-                .map(item -> item == null ? null : item.clone())
-                .toList());
+        return Collections.unmodifiableList(
+                items.stream().map(item -> item == null ? null : item.clone()).toList());
     }
 }

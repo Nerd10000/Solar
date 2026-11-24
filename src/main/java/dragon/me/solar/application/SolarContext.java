@@ -1,10 +1,10 @@
 package dragon.me.solar.application;
 
 import dragon.me.solar.Solar;
-import dragon.me.solar.arena.ArenaManager;
-import dragon.me.solar.arena.GridManager;
 import dragon.me.solar.api.flags.FlagRegistry;
 import dragon.me.solar.api.kit.KitFlagKeys;
+import dragon.me.solar.arena.ArenaManager;
+import dragon.me.solar.arena.GridManager;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.database.DatabaseManager;
 import dragon.me.solar.database.PlayerCache;

@@ -4,10 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.configs.records.KitFlagsRecord;
 import dragon.me.solar.configs.records.KitRecord;
 import dragon.me.solar.configs.records.KitsRecord;
-import dragon.me.solar.api.kit.KitFlagKeys;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.inventory.ItemStack;

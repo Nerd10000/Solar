@@ -1,15 +1,15 @@
 package dragon.me.solar.queue;
 
 import dragon.me.solar.Solar;
+import dragon.me.solar.api.events.QueueJoinEvent;
+import dragon.me.solar.api.events.QueueLeaveEvent;
+import dragon.me.solar.api.queue.QueueJoinResult;
+import dragon.me.solar.hooks.api.queue.QueueImpl;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchService;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.teams.InMemoryTeam;
 import dragon.me.solar.utils.SoundUtils;
-import dragon.me.solar.api.events.QueueJoinEvent;
-import dragon.me.solar.api.events.QueueLeaveEvent;
-import dragon.me.solar.api.queue.QueueJoinResult;
-import dragon.me.solar.hooks.api.queue.QueueImpl;
 import java.util.*;
 import java.util.stream.Collectors;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
@@ -236,8 +236,8 @@ public class QueueService {
             match.setGridSlot(slot);
             match.setMatchSource(queue);
 
-            players.forEach(playerId -> Bukkit.getPluginManager()
-                    .callEvent(new QueueLeaveEvent(new QueueImpl(queue), playerId)));
+            players.forEach(playerId ->
+                    Bukkit.getPluginManager().callEvent(new QueueLeaveEvent(new QueueImpl(queue), playerId)));
             matchService.startMatch(match, false, queue);
         }
     }

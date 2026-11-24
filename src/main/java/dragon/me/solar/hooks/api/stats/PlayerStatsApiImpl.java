@@ -1,7 +1,7 @@
 package dragon.me.solar.hooks.api.stats;
 
-import dragon.me.solar.api.stats.PlayerStatsAPI;
 import dragon.me.solar.api.stats.PlayerStats;
+import dragon.me.solar.api.stats.PlayerStatsAPI;
 import dragon.me.solar.api.stats.QueueStats;
 import dragon.me.solar.database.PlayerCache;
 import java.util.UUID;
@@ -17,8 +17,8 @@ public class PlayerStatsApiImpl implements PlayerStatsAPI {
 
     @Override
     public CompletableFuture<PlayerStats> getKitStats(UUID player, String kit) {
-        return cache.getPlayer(player, kit).thenApply(stat ->
-                new PlayerStats(player, kit, stat.getWins(), stat.getLosses()));
+        return cache.getPlayer(player, kit)
+                .thenApply(stat -> new PlayerStats(player, kit, stat.getWins(), stat.getLosses()));
     }
 
     @Override

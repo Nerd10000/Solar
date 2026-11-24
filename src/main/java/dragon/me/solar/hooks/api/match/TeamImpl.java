@@ -50,11 +50,8 @@ public class TeamImpl implements Team {
             return 0;
         }
 
-        int defaultElo = Solar.context()
-                .configManager
-                .settingsRecord()
-                .ratingSettings()
-                .defaultElo();
+        int defaultElo =
+                Solar.context().configManager.settingsRecord().ratingSettings().defaultElo();
         int total = playerIds.stream()
                 .mapToInt(playerId -> {
                     int elo = Solar.context().cache.getElo(playerId, target.name);

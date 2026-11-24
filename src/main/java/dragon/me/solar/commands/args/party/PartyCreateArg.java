@@ -1,12 +1,12 @@
 package dragon.me.solar.commands.args.party;
 
+import dragon.me.solar.api.events.PartyCreateEvent;
 import dragon.me.solar.party.InMemoryParty;
 import dragon.me.solar.party.PartySnapshots;
-import dragon.me.solar.api.events.PartyCreateEvent;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.UUID;
-import org.bukkit.entity.Player;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
 
 public class PartyCreateArg {

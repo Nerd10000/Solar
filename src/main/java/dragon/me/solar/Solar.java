@@ -31,10 +31,10 @@ import java.util.List;
 import java.util.Map;
 import org.bukkit.*;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.jetbrains.annotations.Nullable;
 import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
+import org.jetbrains.annotations.Nullable;
 
 public class Solar extends JavaPlugin {
 
@@ -352,8 +352,6 @@ public class Solar extends JavaPlugin {
     }
 
     public static @Nullable SolarAPI solarAPI() {
-        return instance == null || instance.solarApiService == null
-                ? null
-                : instance.solarApiService.api();
+        return instance == null || instance.solarApiService == null ? null : instance.solarApiService.api();
     }
 }

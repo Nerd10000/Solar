@@ -1,16 +1,16 @@
 package dragon.me.solar.hooks.api;
 
 import dragon.me.solar.Solar;
-import dragon.me.solar.api.flags.FlagRegistry;
-import dragon.me.solar.api.arena.ArenaAPI;
-import dragon.me.solar.api.party.PartyAPI;
 import dragon.me.solar.api.SolarAPI;
+import dragon.me.solar.api.arena.ArenaAPI;
+import dragon.me.solar.api.flags.FlagRegistry;
 import dragon.me.solar.api.kit.KitAPI;
 import dragon.me.solar.api.match.MatchAPI;
+import dragon.me.solar.api.party.PartyAPI;
 import dragon.me.solar.api.queue.QueueAPI;
 import dragon.me.solar.api.stats.PlayerStatsAPI;
-import dragon.me.solar.hooks.api.kit.KitApiImpl;
 import dragon.me.solar.hooks.api.arena.ArenaApiImpl;
+import dragon.me.solar.hooks.api.kit.KitApiImpl;
 import dragon.me.solar.hooks.api.match.MatchApiImpl;
 import dragon.me.solar.hooks.api.party.PartyApiImpl;
 import dragon.me.solar.hooks.api.queue.QueueApiImpl;

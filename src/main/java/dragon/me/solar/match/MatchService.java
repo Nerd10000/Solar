@@ -2,13 +2,14 @@ package dragon.me.solar.match;
 
 import com.sk89q.worldedit.math.BlockVector3;
 import dragon.me.solar.Solar;
-import dragon.me.solar.api.events.MatchEndEvent;
 import dragon.me.solar.api.events.MatchCreateEvent;
+import dragon.me.solar.api.events.MatchEndEvent;
 import dragon.me.solar.api.events.MatchPlayerJoinEvent;
 import dragon.me.solar.api.events.MatchPlayerLeaveEvent;
 import dragon.me.solar.api.events.MatchRoundEndEvent;
 import dragon.me.solar.api.events.MatchRoundStartEvent;
 import dragon.me.solar.api.events.MatchStartEvent;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.arena.ArenaManager;
 import dragon.me.solar.arena.GridManager;
 import dragon.me.solar.arena.InMemoryArena;
@@ -18,7 +19,6 @@ import dragon.me.solar.hooks.FaweHook;
 import dragon.me.solar.hooks.api.match.MatchImpl;
 import dragon.me.solar.hooks.api.match.TeamImpl;
 import dragon.me.solar.kit.InMemoryKit;
-import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.kit.KitService;
 import dragon.me.solar.match.player.TeamPlayer;
@@ -234,8 +234,8 @@ public class MatchService {
                 }
                 MatchImpl apiMatch = new MatchImpl(match);
                 Bukkit.getPluginManager().callEvent(new MatchStartEvent(apiMatch));
-                members.forEach(member -> Bukkit.getPluginManager()
-                        .callEvent(new MatchPlayerJoinEvent(apiMatch, member.uuid())));
+                members.forEach(member ->
+                        Bukkit.getPluginManager().callEvent(new MatchPlayerJoinEvent(apiMatch, member.uuid())));
             }
 
             Bukkit.getPluginManager().callEvent(new MatchRoundStartEvent(new MatchImpl(match)));
@@ -524,10 +524,8 @@ public class MatchService {
                     case FORFEIT -> dragon.me.solar.api.match.MatchEndReason.FORFEIT;
                 };
 
-        Bukkit.getPluginManager().callEvent(new MatchEndEvent(
-                apiMatch,
-                apiReason,
-                winner == null ? null : new TeamImpl(winner)));
+        Bukkit.getPluginManager()
+                .callEvent(new MatchEndEvent(apiMatch, apiReason, winner == null ? null : new TeamImpl(winner)));
 
         for (String c : configManager.settingsRecord().victoryMatchCommands()) {
 

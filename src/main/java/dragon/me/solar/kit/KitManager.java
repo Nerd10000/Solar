@@ -1,9 +1,9 @@
 package dragon.me.solar.kit;
 
-import dragon.me.solar.configs.records.KitRecord;
-import dragon.me.solar.configs.records.KitsRecord;
 import dragon.me.solar.api.flags.FlagRegistry;
 import dragon.me.solar.api.kit.KitFlagKeys;
+import dragon.me.solar.configs.records.KitRecord;
+import dragon.me.solar.configs.records.KitsRecord;
 import java.util.HashMap;
 import java.util.Map;
 import org.jetbrains.annotations.Nullable;

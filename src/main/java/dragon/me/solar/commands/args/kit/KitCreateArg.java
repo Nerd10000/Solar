@@ -26,7 +26,13 @@ public class KitCreateArg {
         }
 
         InMemoryKit kit = new InMemoryKit(
-                id, null, List.of(), null, null, KitFlagsRecord.DEFAULT, context.kitManager().getFlagRegistry());
+                id,
+                null,
+                List.of(),
+                null,
+                null,
+                KitFlagsRecord.DEFAULT,
+                context.kitManager().getFlagRegistry());
         String message = context.kitManager().create(kit)
                 ? context.messages().language().kitCreated()
                 : context.messages().language().kitExists();

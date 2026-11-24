@@ -1,8 +1,8 @@
 package dragon.me.solar.listeners;
 
 import dragon.me.solar.Solar;
-import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.api.kit.KitFlagKeys;
+import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import org.bukkit.entity.Player;
