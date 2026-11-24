@@ -2,6 +2,7 @@ package dragon.me.solar.listeners;
 
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.kit.KitManager;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.utils.MatchStageEnum;
@@ -34,7 +35,8 @@ public class PlayerDropItemListener implements Listener {
             InMemoryKit inMemoryKit = kitManager.getKit(match.getKit());
 
             if (inMemoryKit != null) {
-                if (match.getStage() == MatchStageEnum.ONGOING && inMemoryKit.flags.preventItemDrop()) {
+                if (match.getStage() == MatchStageEnum.ONGOING
+                        && inMemoryKit.flags.get(KitFlagKeys.PREVENT_ITEM_DROP)) {
 
                     e.setCancelled(true);
                 }

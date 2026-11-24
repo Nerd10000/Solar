@@ -3,6 +3,8 @@ package dragon.me.solar.application;
 import dragon.me.solar.Solar;
 import dragon.me.solar.arena.ArenaManager;
 import dragon.me.solar.arena.GridManager;
+import dragon.me.solar.api.flags.FlagRegistry;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.database.DatabaseManager;
 import dragon.me.solar.database.PlayerCache;
@@ -36,6 +38,7 @@ public final class SolarContext {
     public final GridManager gridManager;
 
     // Kits
+    public final FlagRegistry flagRegistry;
     public final KitManager kitManager;
     public final KitService kitService;
 
@@ -76,7 +79,8 @@ public final class SolarContext {
         this.arenaManager = new ArenaManager();
 
         // Kits
-        this.kitManager = new KitManager();
+        this.flagRegistry = KitFlagKeys.createRegistry();
+        this.kitManager = new KitManager(flagRegistry);
         this.kitService = new KitService(kitManager);
 
         // Duels

@@ -2,6 +2,7 @@ package dragon.me.solar.listeners;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.kit.InMemoryKit;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.utils.MatchStageEnum;
 import org.bukkit.entity.Player;
@@ -24,7 +25,7 @@ public class PlayerNaturalRegenListener implements Listener {
 
                 if (inMemoryKit == null) return;
 
-                if (!inMemoryKit.flags.naturalRegeneration()) {
+                if (!inMemoryKit.flags.get(KitFlagKeys.NATURAL_REGENERATION)) {
                     if (e.getRegainReason() == EntityRegainHealthEvent.RegainReason.SATIATED) {
                         e.setCancelled(true);
                     }
@@ -45,7 +46,7 @@ public class PlayerNaturalRegenListener implements Listener {
 
                 if (inMemoryKit == null) return;
 
-                if (!inMemoryKit.flags.hungerLoss()) {
+                if (!inMemoryKit.flags.get(KitFlagKeys.HUNGER_LOSS)) {
 
                     e.setCancelled(true);
                 }

@@ -2,6 +2,7 @@ package dragon.me.solar.listeners;
 
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.kit.KitManager;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
 import dragon.me.solar.match.utils.MatchStageEnum;
@@ -49,20 +50,22 @@ public class PlayerItemUseListener implements Listener {
                         e.setCancelled(true);
                         return;
                     }
-                    if (inMemoryKit.flags.pearlCooldown() == -1) {
+                    int pearlCooldown = inMemoryKit.flags.get(KitFlagKeys.PEARL_COOLDOWN);
+                    if (pearlCooldown == -1) {
 
                     } else {
-                        p.setCooldown(type, 20 * inMemoryKit.flags.pearlCooldown());
+                        p.setCooldown(type, 20 * pearlCooldown);
                     }
                 } else if (type == Material.WIND_CHARGE) {
                     if (p.hasCooldown(type)) {
                         e.setCancelled(true);
                         return;
                     }
-                    if (inMemoryKit.flags.windChargeCooldown() == -1) {
+                    int windChargeCooldown = inMemoryKit.flags.get(KitFlagKeys.WIND_CHARGE_COOLDOWN);
+                    if (windChargeCooldown == -1) {
 
                     } else {
-                        p.setCooldown(type, 20 * inMemoryKit.flags.windChargeCooldown());
+                        p.setCooldown(type, 20 * windChargeCooldown);
                     }
                 }
             }
@@ -83,7 +86,8 @@ public class PlayerItemUseListener implements Listener {
         Player p = e.getPlayer();
         Material type = e.getItem().getType();
 
-        if (inMemoryKit.flags.goldenAppleCooldown() == -1) return;
+        int goldenAppleCooldown = inMemoryKit.flags.get(KitFlagKeys.GOLDEN_APPLE_COOLDOWN);
+        if (goldenAppleCooldown == -1) return;
 
         if (type != Material.GOLDEN_APPLE && type != Material.ENCHANTED_GOLDEN_APPLE) {
             return;
@@ -92,6 +96,6 @@ public class PlayerItemUseListener implements Listener {
             e.setCancelled(true);
             return;
         }
-        p.setCooldown(type, 20 * inMemoryKit.flags.goldenAppleCooldown());
+        p.setCooldown(type, 20 * goldenAppleCooldown);
     }
 }

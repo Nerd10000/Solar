@@ -65,6 +65,7 @@ repositories {
 }
 
 dependencies {
+	implementation project(':solar-api')
 
 	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
 
@@ -176,6 +177,13 @@ public final class BuildConfig {
 
 def devConfig = registerBuildConfig('dev', true)
 def releaseConfig = registerBuildConfig('release', false)
+def mainConfig = registerBuildConfig('main', true)
+
+sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/main/java'))
+
+tasks.named('compileJava') {
+	dependsOn mainConfig
+}
 
 sourceSets.dev.java.srcDir(
 		layout.buildDirectory.dir('generated/dev/java')

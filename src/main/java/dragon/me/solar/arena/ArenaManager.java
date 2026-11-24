@@ -3,6 +3,7 @@ package dragon.me.solar.arena;
 import dragon.me.solar.configs.records.ArenaRecord;
 import dragon.me.solar.configs.records.ArenasRecord;
 import dragon.me.solar.kit.InMemoryKit;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
@@ -56,8 +57,8 @@ public class ArenaManager {
 
         if (recoverableMap.equalsIgnoreCase("random")) {
             var eligibleArenas = arenas.values().stream()
-                    .filter(arena -> kit.flags.maps().contains("*")
-                            || kit.flags.maps().stream()
+                    .filter(arena -> kit.flags.get(KitFlagKeys.MAPS).contains("*")
+                            || kit.flags.get(KitFlagKeys.MAPS).stream()
                                     .anyMatch(allowedMap -> allowedMap.equalsIgnoreCase(arena.name)))
                     .toList();
 
@@ -77,8 +78,8 @@ public class ArenaManager {
             return null;
         }
 
-        boolean allowed = kit.flags.maps().contains("*")
-                || kit.flags.maps().stream().anyMatch(allowedMap -> allowedMap.equalsIgnoreCase(arena.name));
+        boolean allowed = kit.flags.get(KitFlagKeys.MAPS).contains("*")
+                || kit.flags.get(KitFlagKeys.MAPS).stream().anyMatch(allowedMap -> allowedMap.equalsIgnoreCase(arena.name));
         return allowed ? arena.name : null;
     }
 

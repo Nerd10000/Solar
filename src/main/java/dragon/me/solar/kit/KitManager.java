@@ -2,6 +2,8 @@ package dragon.me.solar.kit;
 
 import dragon.me.solar.configs.records.KitRecord;
 import dragon.me.solar.configs.records.KitsRecord;
+import dragon.me.solar.api.flags.FlagRegistry;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import java.util.HashMap;
 import java.util.Map;
 import org.jetbrains.annotations.Nullable;
@@ -9,8 +11,15 @@ import org.jetbrains.annotations.Nullable;
 public class KitManager {
 
     private final Map<String, InMemoryKit> kits = new HashMap<>();
+    private final FlagRegistry flagRegistry;
 
-    public KitManager() {}
+    public KitManager() {
+        this(KitFlagKeys.createRegistry());
+    }
+
+    public KitManager(FlagRegistry flagRegistry) {
+        this.flagRegistry = flagRegistry;
+    }
 
     public void load(KitsRecord record) {
 
@@ -24,7 +33,8 @@ public class KitManager {
                             e.getValue().potionEffects(),
                             e.getValue().armor(),
                             e.getValue().offhand(),
-                            e.getValue().flags()));
+                            e.getValue().flags(),
+                            flagRegistry));
         }
     }
 
@@ -49,5 +59,9 @@ public class KitManager {
 
     public Map<String, InMemoryKit> getKits() {
         return Map.copyOf(kits);
+    }
+
+    public FlagRegistry getFlagRegistry() {
+        return flagRegistry;
     }
 }

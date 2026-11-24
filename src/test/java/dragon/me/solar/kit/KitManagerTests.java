@@ -7,6 +7,7 @@ import static org.mockito.Mockito.mock;
 import dragon.me.solar.configs.records.KitFlagsRecord;
 import dragon.me.solar.configs.records.KitRecord;
 import dragon.me.solar.configs.records.KitsRecord;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.inventory.ItemStack;
@@ -53,7 +54,8 @@ class KitManagerTests {
         assertThat(loaded.items).containsExactly(item);
         assertThat(loaded.armor).containsExactly(boot);
         assertThat(loaded.offhand).isSameAs(offhand);
-        assertThat(loaded.flags).isEqualTo(KitFlagsRecord.DEFAULT);
+        assertThat(loaded.flags.get(KitFlagKeys.MAX_HEALTH)).isEqualTo(20.0);
+        assertThat(loaded.flags.get(KitFlagKeys.NATURAL_REGENERATION)).isTrue();
     }
 
     @Test

@@ -1,6 +1,7 @@
 package dragon.me.solar;
 
 import dragon.me.solar.api.SolarAPI;
+import dragon.me.solar.api.events.KitLoadEvent;
 import dragon.me.solar.application.AntiPiracy;
 import dragon.me.solar.application.SolarContext;
 import dragon.me.solar.application.UpdateChecker;
@@ -18,6 +19,7 @@ import dragon.me.solar.configs.records.KitRecord;
 import dragon.me.solar.configs.records.QueueRecord;
 import dragon.me.solar.hooks.Compatibilities;
 import dragon.me.solar.hooks.api.SolarApiImpl;
+import dragon.me.solar.hooks.api.SolarApiService;
 import dragon.me.solar.hooks.intave.IntavePunishmentListener;
 import dragon.me.solar.hooks.papi.SolarExpansion;
 import dragon.me.solar.listeners.*;
@@ -28,8 +30,8 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.bukkit.*;
-import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.Nullable;
 import org.incendo.cloud.annotations.AnnotationParser;
 import org.incendo.cloud.execution.ExecutionCoordinator;
 import org.incendo.cloud.paper.PaperCommandManager;
@@ -40,7 +42,7 @@ public class Solar extends JavaPlugin {
 
     private SolarContext context;
     private PaperCommandManager<CommandSourceStack> commandManager;
-    private static SolarAPI solarAPI;
+    private SolarApiService solarApiService;
     public static boolean MAINTENANCE_MODE = false;
 
     public static Solar instance() {
@@ -82,8 +84,10 @@ public class Solar extends JavaPlugin {
 
         context.queueActionbarService.tick();
 
-        solarAPI = new SolarApiImpl();
-        Bukkit.getServicesManager().register(SolarAPI.class, solarAPI, this, ServicePriority.Normal);
+        solarApiService = new SolarApiService(this);
+        solarApiService.register(new SolarApiImpl());
+        Bukkit.getScheduler().runTask(this, () -> Bukkit.getPluginManager()
+                .callEvent(new KitLoadEvent(context.kitManager.getKits().keySet())));
 
         new UpdateChecker(this).check(); // Check for updates
     }
@@ -92,6 +96,10 @@ public class Solar extends JavaPlugin {
     public void onDisable() {
         if (context == null) {
             return;
+        }
+
+        if (solarApiService != null) {
+            solarApiService.unregister();
         }
 
         List<InMemoryMatch> matches = context.matchManager.getMatchList();
@@ -110,10 +118,6 @@ public class Solar extends JavaPlugin {
         }
 
         cleanup();
-
-        if (solarAPI != null) {
-            Bukkit.getServicesManager().unregister(SolarAPI.class, solarAPI);
-        }
 
         instance = null;
     }
@@ -347,7 +351,9 @@ public class Solar extends JavaPlugin {
         return file.delete();
     }
 
-    public static SolarAPI solarAPI() {
-        return solarAPI;
+    public static @Nullable SolarAPI solarAPI() {
+        return instance == null || instance.solarApiService == null
+                ? null
+                : instance.solarApiService.api();
     }
 }

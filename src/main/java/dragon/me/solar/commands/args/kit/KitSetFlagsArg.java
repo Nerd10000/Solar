@@ -2,12 +2,15 @@ package dragon.me.solar.commands.args.kit;
 
 import dragon.me.solar.configs.records.KitFlagsRecord;
 import dragon.me.solar.kit.InMemoryKit;
+import dragon.me.solar.kit.KitFlagValues;
+import dragon.me.solar.api.events.KitModifiedEvent;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.entity.Player;
+import org.bukkit.Bukkit;
 import org.incendo.cloud.annotation.specifier.Range;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
@@ -60,7 +63,7 @@ public class KitSetFlagsArg {
                 .filter(s -> !s.isEmpty())
                 .toList();
 
-        inMemoryKit.flags = new KitFlagsRecord(
+        KitFlagValues.updateBuiltIns(inMemoryKit.flags, new KitFlagsRecord(
                 maxHealth != null ? maxHealth : 20.0f,
                 naturalRegeneration == null || naturalRegeneration,
                 naturalSaturation == null || naturalSaturation,
@@ -73,7 +76,8 @@ public class KitSetFlagsArg {
                 preventItemDrop != null && preventItemDrop,
                 preventMovementBeforeStart != null && preventMovementBeforeStart,
                 allowItemPickup == null || allowItemPickup,
-                !allowedMaps.isEmpty() ? allowedMaps : new ArrayList<>(List.of("*")));
+                !allowedMaps.isEmpty() ? allowedMaps : new ArrayList<>(List.of("*"))));
+        Bukkit.getPluginManager().callEvent(new KitModifiedEvent(kit, KitModifiedEvent.Change.FLAGS));
 
         context.send(player, context.messages().language().kitFlagsSet(), Placeholder.parsed("kit", kit));
     }
