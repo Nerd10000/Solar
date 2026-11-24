@@ -62,11 +62,21 @@ repositories {
 	maven {
 		url 'https://repo.skriptlang.org/releases'
 	}
+	maven {
+		url = uri("https://maven.pkg.github.com/Nerd10000/SolarAPI")
+
+		credentials {
+			username = providers.gradleProperty("gpr.user").orNull // You need to set these in <USER_DIR>/.gradle/gradle.properties
+			password = providers.gradleProperty("gpr.key").orNull // You need to set these in <USER_DIR>/.gradle/gradle.properties
+		}
+	}
 }
 
 dependencies {
-	implementation project(':solar-api')
-
+	//implementation project(':solar-api')
+	implementation("dragon.me:solar-api:1.0.0") {
+		exclude group: "io.papermc.paper", module: "paper-api"
+	}
 	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
 
 	proguardLibrary(platform("com.intellectualsites.bom:bom-newest:1.56"))
