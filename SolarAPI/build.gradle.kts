@@ -6,7 +6,7 @@ plugins {
 }
 
 group = "dragon.me"
-version = "2.0.1"
+version = "2.0.2"
 base {
     archivesName.set("solar-api")
 }
