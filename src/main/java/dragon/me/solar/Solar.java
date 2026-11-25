@@ -11,6 +11,7 @@ import dragon.me.solar.commands.args.arena.*;
 import dragon.me.solar.commands.args.duel.DuelAcceptArg;
 import dragon.me.solar.commands.args.duel.DuelDeclineArg;
 import dragon.me.solar.commands.args.duel.DuelRequestArg;
+import dragon.me.solar.commands.args.duel.FfCommand;
 import dragon.me.solar.commands.args.kit.*;
 import dragon.me.solar.commands.args.party.*;
 import dragon.me.solar.commands.args.queues.*;
@@ -230,7 +231,8 @@ public class Solar extends JavaPlugin {
                 new KitResetArg(kitCommandContext),
                 new ArenaDeleteArg(context),
                 new KitDeleteArg(context),
-                new QueueDeleteArg(context));
+                new QueueDeleteArg(context),
+                new FfCommand(context.messageService, context.matchService, context.matchManager));
     }
 
     private void registerListeners() {
