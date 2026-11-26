@@ -66,8 +66,13 @@ repositories {
 		url = uri("https://maven.pkg.github.com/Nerd10000/SolarAPI")
 
 		credentials {
-			username = providers.gradleProperty("gpr.user").orNull // You need to set these in <USER_DIR>/.gradle/gradle.properties
-			password = providers.gradleProperty("gpr.key").orNull // You need to set these in <USER_DIR>/.gradle/gradle.properties
+			username = providers.gradleProperty("gpr.user")
+					.orElse(providers.environmentVariable("GH_USERNAME"))
+					.orNull
+
+			password = providers.gradleProperty("gpr.key")
+					.orElse(providers.environmentVariable("GH_TOKEN"))
+					.orNull
 		}
 	}
 }
