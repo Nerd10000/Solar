@@ -7,7 +7,13 @@
 -dontwarn
 
 # Paper plugin entry point
--keep public class dragon.me.solar.Solar {
+# Never obfuscate Bukkit/Paper API classes
+-keep class org.bukkit.** { *; }
+-keep class io.papermc.** { *; }
+-keep class net.kyori.** { *; }
+
+# Preserve Solar's main class
+-keep public class dragon.me.solar.Solar extends org.bukkit.plugin.java.JavaPlugin {
     public <init>();
     public void onEnable();
     public void onDisable();
@@ -70,3 +76,4 @@
 -keep,allowoptimization class dragon.me.solar.Solar {
     public <init>();
 }
+-libraryjars <java.home>/jmods/java.base.jmod(!**.jar;!module-info.class)

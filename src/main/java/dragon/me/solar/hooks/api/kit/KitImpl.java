@@ -3,45 +3,68 @@ package dragon.me.solar.hooks.api.kit;
 import dragon.me.solar.api.kit.Kit;
 import dragon.me.solar.api.kit.KitFlags;
 import dragon.me.solar.kit.InMemoryKit;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 
 public class KitImpl implements Kit {
 
-    private final InMemoryKit handle;
+    private final String name;
+    private final List<ItemStack> items;
+    private final List<ItemStack> armor;
+    private final ItemStack offhand;
+    private final List<PotionEffect> effects;
+    private final KitFlags flags;
 
     public KitImpl(InMemoryKit handle) {
-        this.handle = handle;
+        this.name = handle.kitId;
+        this.items = copyItems(handle.items);
+        this.armor = copyItems(handle.armor);
+        this.offhand = handle.offhand == null ? null : handle.offhand.clone();
+        this.effects = List.copyOf(handle.effectList);
+        this.flags = handle.flags.copy();
     }
 
     @Override
     public String getName() {
-        return handle.kitId;
+        return name;
     }
 
     @Override
-    public ItemStack[] getItems() {
-        return handle.items;
+    public List<ItemStack> getItems() {
+        return copyItems(items);
     }
 
     @Override
-    public ItemStack[] getArmor() {
-        return handle.armor;
+    public List<ItemStack> getArmor() {
+        return copyItems(armor);
     }
 
     @Override
     public ItemStack getOffhand() {
-        return handle.offhand;
+        return offhand == null ? null : offhand.clone();
     }
 
     @Override
     public List<PotionEffect> getPotionEffects() {
-        return handle.effectList;
+        return effects;
     }
 
     @Override
-    public KitFlags getKitFlags() {
-        return new KitFlagsImpl(handle.flags);
+    public KitFlags getFlags() {
+        return flags.copy();
+    }
+
+    private static List<ItemStack> copyItems(ItemStack[] items) {
+        return Collections.unmodifiableList(Arrays.stream(items)
+                .map(item -> item == null ? null : item.clone())
+                .toList());
+    }
+
+    private static List<ItemStack> copyItems(List<ItemStack> items) {
+        return Collections.unmodifiableList(
+                items.stream().map(item -> item == null ? null : item.clone()).toList());
     }
 }

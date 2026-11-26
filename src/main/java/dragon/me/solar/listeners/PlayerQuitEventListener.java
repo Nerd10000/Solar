@@ -2,7 +2,6 @@ package dragon.me.solar.listeners;
 
 import dragon.me.solar.Solar;
 import dragon.me.solar.commands.args.kit.PlayerInventorySnapshot;
-import dragon.me.solar.database.models.PlayerStore;
 import dragon.me.solar.database.models.kits.KitEditingSession;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
@@ -124,6 +123,13 @@ public class PlayerQuitEventListener implements Listener {
             team.getMembers().removeIf(member -> member.uuid().equals(uuid));
         }
 
+        match.broadcast(Solar.context()
+                .miniMessage
+                .deserialize(
+                        messageService.language().playerLeftMatch(),
+                        Placeholder.parsed("player", player.getName()),
+                        Placeholder.parsed("prefix", messageService.language().prefix())));
+
         List<InMemoryTeam> aliveTeams = match.getTeamList().stream()
                 .filter(team -> !team.getMembers().isEmpty())
                 .toList();
@@ -138,19 +144,6 @@ public class PlayerQuitEventListener implements Listener {
         PlayerSnapshot snapshot = match.getSavedInventories().get(uuid);
 
         if (snapshot != null) {
-
-            PlayerStore store = new PlayerStore();
-
-            //            store.setArmor();
-            //            store.setContent(snapshot.getContents());
-            //            store.setUuid(uuid.toString());
-            //            store.setOffhand(snapshot.getOffhand());
-            //
-            //            store.setPotionEffects(
-            // snapshot.getEffects().toArray(PotionEffect[]::new));
-            //
-            //
-            //           Solar.context().databaseManager.updateStore(store);
 
             player.getInventory().setContents(snapshot.getContents());
             player.getInventory().setArmorContents(snapshot.getArmor());

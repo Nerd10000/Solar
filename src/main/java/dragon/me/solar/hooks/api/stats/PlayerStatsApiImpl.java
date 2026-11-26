@@ -1,8 +1,11 @@
 package dragon.me.solar.hooks.api.stats;
 
+import dragon.me.solar.api.stats.PlayerStats;
 import dragon.me.solar.api.stats.PlayerStatsAPI;
+import dragon.me.solar.api.stats.QueueStats;
 import dragon.me.solar.database.PlayerCache;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public class PlayerStatsApiImpl implements PlayerStatsAPI {
 
@@ -13,17 +16,13 @@ public class PlayerStatsApiImpl implements PlayerStatsAPI {
     }
 
     @Override
-    public int getWins(UUID player, String kit) {
-        return cache.getWins(player, kit);
+    public CompletableFuture<PlayerStats> getKitStats(UUID player, String kit) {
+        return cache.getPlayer(player, kit)
+                .thenApply(stat -> new PlayerStats(player, kit, stat.getWins(), stat.getLosses()));
     }
 
     @Override
-    public int getLosses(UUID player, String kit) {
-        return cache.getLosses(player, kit);
-    }
-
-    @Override
-    public int getElo(UUID player, String kit) {
-        return cache.getElo(player, kit);
+    public CompletableFuture<QueueStats> getQueueStats(UUID player, String queue) {
+        return cache.getQueue(player, queue).thenApply(stat -> new QueueStats(player, queue, stat.getElo()));
     }
 }

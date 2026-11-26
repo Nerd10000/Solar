@@ -26,7 +26,7 @@ configurations {
 	}
 }
 group = 'dragon.me'
-version = '0.1.5.release.1'
+version = '0.1.6.release.1'
 
 repositories {
 	mavenCentral()
@@ -62,10 +62,21 @@ repositories {
 	maven {
 		url 'https://repo.skriptlang.org/releases'
 	}
+	maven {
+		url = uri("https://maven.pkg.github.com/Nerd10000/SolarAPI")
+
+		credentials {
+			username = providers.gradleProperty("gpr.user").orNull // You need to set these in <USER_DIR>/.gradle/gradle.properties
+			password = providers.gradleProperty("gpr.key").orNull // You need to set these in <USER_DIR>/.gradle/gradle.properties
+		}
+	}
 }
 
 dependencies {
-
+	//implementation project(':solar-api')
+	implementation("dragon.me:solar-api:2.0.1") {
+		exclude group: "io.papermc.paper", module: "paper-api"
+	}
 	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
 
 	proguardLibrary(platform("com.intellectualsites.bom:bom-newest:1.56"))
@@ -176,6 +187,13 @@ public final class BuildConfig {
 
 def devConfig = registerBuildConfig('dev', true)
 def releaseConfig = registerBuildConfig('release', false)
+def mainConfig = registerBuildConfig('main', true)
+
+sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/main/java'))
+
+tasks.named('compileJava') {
+	dependsOn mainConfig
+}
 
 sourceSets.dev.java.srcDir(
 		layout.buildDirectory.dir('generated/dev/java')

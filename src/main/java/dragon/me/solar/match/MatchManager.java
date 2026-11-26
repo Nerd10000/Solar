@@ -1,5 +1,7 @@
 package dragon.me.solar.match;
 
+import dragon.me.solar.Solar;
+import dragon.me.solar.match.utils.MatchStageEnum;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -70,5 +72,20 @@ public class MatchManager {
 
     public boolean isSpectatingAlready(UUID playerId) {
         return matchList.stream().anyMatch(match -> match.getSpectatorList().contains(playerId));
+    }
+
+    public InMemoryMatch getMatchForViewer(UUID uuid) {
+
+        InMemoryMatch match = Solar.context().matchManager.getMatchByMember(uuid);
+
+        if (match != null) {
+            return match;
+        }
+
+        return Solar.context().matchManager.getMatchList().stream()
+                .filter(m -> m.getStage() != MatchStageEnum.ENDED)
+                .filter(m -> m.getSpectatorList().contains(uuid))
+                .findFirst()
+                .orElse(null);
     }
 }

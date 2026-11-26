@@ -1,2 +1,5 @@
 
 rootProject.name = 'Solar'
+
+include 'solar-api'
+project(':solar-api').projectDir = file('SolarAPI')

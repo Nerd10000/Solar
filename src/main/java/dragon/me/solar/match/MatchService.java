@@ -2,10 +2,14 @@ package dragon.me.solar.match;
 
 import com.sk89q.worldedit.math.BlockVector3;
 import dragon.me.solar.Solar;
+import dragon.me.solar.api.events.MatchCreateEvent;
 import dragon.me.solar.api.events.MatchEndEvent;
+import dragon.me.solar.api.events.MatchPlayerJoinEvent;
+import dragon.me.solar.api.events.MatchPlayerLeaveEvent;
 import dragon.me.solar.api.events.MatchRoundEndEvent;
 import dragon.me.solar.api.events.MatchRoundStartEvent;
 import dragon.me.solar.api.events.MatchStartEvent;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.arena.ArenaManager;
 import dragon.me.solar.arena.GridManager;
 import dragon.me.solar.arena.InMemoryArena;
@@ -101,6 +105,9 @@ public class MatchService {
             }
             if (match.getArenaName() == null) {
                 throw new IllegalStateException("No arena is available for this match.");
+            }
+            if (firstRound) {
+                Bukkit.getPluginManager().callEvent(new MatchCreateEvent(new MatchImpl(match)));
             }
             BlockVector3 center = gridManager.getCenter(match.getGridSlot());
             FaweHook.pasteArena(match.getArenaName(), center).whenComplete((success, error) -> {
@@ -204,8 +211,9 @@ public class MatchService {
             for (int i = 0; i < members.size(); i++) {
                 Player player = players.get(i);
                 kitService.applyLayoutKit(player, kit.kitId, layouts.get(i).join());
-                if (kit.flags.maxHealth() != 20 && kit.flags.maxHealth() != -1) {
-                    player.setMaxHealth(kit.flags.maxHealth());
+                double maxHealth = kit.flags.get(KitFlagKeys.MAX_HEALTH);
+                if (maxHealth != 20 && maxHealth != -1) {
+                    player.setMaxHealth(maxHealth);
                 }
                 player.heal(Integer.MAX_VALUE);
                 player.setLevel(0);
@@ -224,7 +232,10 @@ public class MatchService {
                 for (TeamPlayer member : members) {
                     Solar.context().queueService.leaveAllQueues(member.uuid());
                 }
-                Bukkit.getPluginManager().callEvent(new MatchStartEvent(new MatchImpl(match)));
+                MatchImpl apiMatch = new MatchImpl(match);
+                Bukkit.getPluginManager().callEvent(new MatchStartEvent(apiMatch));
+                members.forEach(member ->
+                        Bukkit.getPluginManager().callEvent(new MatchPlayerJoinEvent(apiMatch, member.uuid())));
             }
 
             Bukkit.getPluginManager().callEvent(new MatchRoundStartEvent(new MatchImpl(match)));
@@ -493,6 +504,9 @@ public class MatchService {
 
     public void finishMatch(InMemoryMatch match, InMemoryTeam winner, MatchEndReason reason) {
         match.setStage(MatchStageEnum.ENDED);
+        MatchImpl apiMatch = new MatchImpl(match);
+        match.getMembers().forEach(member -> Bukkit.getPluginManager()
+                .callEvent(new MatchPlayerLeaveEvent(apiMatch, member.uuid())));
 
         /*
          * The complete match is over.
@@ -510,7 +524,8 @@ public class MatchService {
                     case FORFEIT -> dragon.me.solar.api.match.MatchEndReason.FORFEIT;
                 };
 
-        Bukkit.getPluginManager().callEvent(new MatchEndEvent(new MatchImpl(match), apiReason, new TeamImpl(winner)));
+        Bukkit.getPluginManager()
+                .callEvent(new MatchEndEvent(apiMatch, apiReason, winner == null ? null : new TeamImpl(winner)));
 
         for (String c : configManager.settingsRecord().victoryMatchCommands()) {
 

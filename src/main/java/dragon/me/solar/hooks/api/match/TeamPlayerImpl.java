@@ -5,19 +5,21 @@ import java.util.UUID;
 
 public class TeamPlayerImpl implements TeamPlayer {
 
-    private final dragon.me.solar.match.player.TeamPlayer handle;
+    private final UUID uuid;
+    private final boolean alive;
 
     public TeamPlayerImpl(dragon.me.solar.match.player.TeamPlayer handle) {
-        this.handle = handle;
+        this.uuid = handle.uuid();
+        this.alive = handle.isAlive();
     }
 
     @Override
-    public UUID getUUID() {
-        return handle.uuid();
+    public UUID getUuid() {
+        return uuid;
     }
 
     @Override
-    public boolean isAlive() {
-        return handle.isAlive();
+    public boolean getAlive() {
+        return alive;
     }
 }

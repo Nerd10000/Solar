@@ -162,7 +162,7 @@ public class SolarExpansion extends PlaceholderExpansion {
 
         UUID uuid = player.getUniqueId();
 
-        InMemoryMatch match = Solar.context().matchManager.getMatchByMember(uuid);
+        InMemoryMatch match = Solar.context().matchManager.getMatchForViewer(uuid);
 
         int count = params.length == 3 ? Integer.parseInt(params[2]) : 1;
 
@@ -216,131 +216,105 @@ public class SolarExpansion extends PlaceholderExpansion {
                 return getOpponentScore(player);
 
             case "opponents":
-                if (match != null) {
+                if (match == null) return "null";
 
-                    List<String> names = new ArrayList<>();
+                List<String> names = new ArrayList<>();
 
-                    InMemoryTeam ownTeam = match.getTeamByMember(uuid);
+                InMemoryTeam ownTeam = match.getTeamByMember(uuid);
 
-                    if (ownTeam == null) {
-                        return "null";
+                boolean spectator = match.getSpectatorList().contains(uuid);
+
+                for (InMemoryTeam team : match.getTeamList()) {
+
+                    if (!spectator && team.equals(ownTeam)) {
+                        continue;
                     }
 
-                    for (InMemoryTeam team : match.getTeamList()) {
+                    for (TeamPlayer tp : team.getMembers()) {
 
-                        if (team.equals(ownTeam)) {
-                            continue;
-                        }
+                        Player target = Bukkit.getPlayer(tp.uuid());
 
-                        for (TeamPlayer tp : team.getMembers()) {
+                        if (target == null) continue;
 
-                            Player target = Bukkit.getPlayer(tp.uuid());
-
-                            if (target == null) {
-                                continue;
-                            }
-
-                            names.add(target.getName());
-
-                            if (names.size() > count) {
-                                break;
-                            }
-                        }
-
-                        if (names.size() > count) {
-                            break;
-                        }
+                        names.add(target.getName());
                     }
-
-                    if (names.isEmpty()) {
-                        return "";
-                    }
-
-                    boolean hasMore = names.size() > count;
-
-                    if (hasMore) {
-                        names = names.subList(0, count);
-                    }
-
-                    return String.join(", ", names) + (hasMore ? "..." : "");
                 }
 
-                return "null";
+                if (names.isEmpty()) return "";
+
+                boolean hasMore = names.size() > count;
+
+                if (hasMore) {
+                    names = names.subList(0, count);
+                }
+
+                return String.join(", ", names) + (hasMore ? "..." : "");
         }
 
         return null;
     }
 
     private String getScore(Player p) {
-        if (!Solar.context().matchManager.isPlayerInAMatch(p.getUniqueId())) {
 
-            return "0";
+        UUID uuid = p.getUniqueId();
+        InMemoryMatch match = Solar.context().matchManager.getMatchForViewer(uuid);
+
+        if (match == null) return "0";
+
+        if (match.getSpectatorList().contains(uuid)) {
+            if (match.isFFA()) return "0";
+
+            return match.getTeamList().isEmpty()
+                    ? "0"
+                    : String.valueOf(match.getTeamList().getFirst().getRoundWins());
         }
 
-        InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
+        InMemoryTeam team = match.getTeamByMember(uuid);
 
-        InMemoryTeam team = match.getTeamByMember(p.getUniqueId());
-
-        if (match.getSpectatorList().contains(p.getUniqueId())) {
-
-            if (match.isFFA()) {
-                return "0";
-            }
-
-            InMemoryTeam team1 = match.getTeamList().get(0);
-            // InMemoryTeam team2 = match.getTeamList().get(1);
-
-            return String.valueOf(team1.getRoundWins());
-        }
-
-        if (team == null) return "0";
-
-        return String.valueOf(team.getRoundWins());
+        return team == null ? "0" : String.valueOf(team.getRoundWins());
     }
 
     private String getOpponentScore(Player p) {
-        if (!Solar.context().matchManager.isPlayerInAMatch(p.getUniqueId())) {
-            return "0";
-        }
 
-        InMemoryMatch match = Solar.context().matchManager.getMatchByMember(p.getUniqueId());
+        UUID uuid = p.getUniqueId();
+        InMemoryMatch match = Solar.context().matchManager.getMatchForViewer(uuid);
 
-        InMemoryTeam team = match.getTeamByMember(p.getUniqueId());
+        if (match == null) return "0";
 
-        if (match.getSpectatorList().contains(p.getUniqueId())) {
+        if (match.isFFA()) {
 
-            if (match.isFFA()) {
+            if (match.getSpectatorList().contains(uuid)) {
                 return String.valueOf(match.getTeamList().stream()
-                        .filter(t -> !t.equals(team))
                         .mapToInt(InMemoryTeam::getRoundWins)
                         .max()
                         .orElse(0));
             }
 
-            InMemoryTeam team2 = match.getTeamList().get(1);
-
-            return String.valueOf(team2.getRoundWins());
-        }
-
-        if (team == null) return "0";
-
-        if (match.isFFA()) {
+            InMemoryTeam ownTeam = match.getTeamByMember(uuid);
 
             return String.valueOf(match.getTeamList().stream()
-                    .filter(t -> !t.equals(team))
+                    .filter(team -> !team.equals(ownTeam))
                     .mapToInt(InMemoryTeam::getRoundWins)
                     .max()
                     .orElse(0));
         }
 
+        if (match.getSpectatorList().contains(uuid)) {
+            return match.getTeamList().size() < 2
+                    ? "0"
+                    : String.valueOf(match.getTeamList().get(1).getRoundWins());
+        }
+
+        InMemoryTeam ownTeam = match.getTeamByMember(uuid);
+
+        if (ownTeam == null) return "0";
+
         InMemoryTeam opponentTeam = match.getTeamList().stream()
-                .filter(t -> !t.equals(team))
+                .filter(team -> !team.equals(ownTeam))
                 .findFirst()
                 .orElse(null);
 
-        if (opponentTeam == null) return "0";
-
-        return String.valueOf(opponentTeam.getRoundWins());
+        return opponentTeam == null ? "0" : String.valueOf(opponentTeam.getRoundWins());
     }
 
     // Is in queue placeholder

@@ -22,12 +22,12 @@ public class QueueFlagsImpl implements QueueFlags {
     }
 
     @Override
-    public boolean arePartiesAllowed() {
+    public boolean getPartiesAllowed() {
         return record.allowParties();
     }
 
     @Override
-    public int getMinRating() {
+    public int getMinimumRating() {
         return record.minRating();
     }
 
@@ -37,12 +37,12 @@ public class QueueFlagsImpl implements QueueFlags {
     }
 
     @Override
-    public int getMinPartySize() {
+    public int getMinimumPartySize() {
         return record.minPartySize();
     }
 
     @Override
-    public int getMaxPartySize() {
+    public int getMaximumPartySize() {
         return record.maxPartySize();
     }
 }

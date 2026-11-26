@@ -1,5 +1,6 @@
 package dragon.me.solar.listeners;
 
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.match.InMemoryMatch;
@@ -36,7 +37,7 @@ public class BlockBreakAndPlaceListener implements Listener {
 
             if (inMemoryKit != null) {
 
-                if (inMemoryKit.flags.preventBlockBreak()) {
+                if (inMemoryKit.flags.get(KitFlagKeys.PREVENT_BLOCK_BREAK)) {
 
                     e.setCancelled(true);
                 }
@@ -64,7 +65,7 @@ public class BlockBreakAndPlaceListener implements Listener {
 
             if (inMemoryKit != null) {
 
-                if (inMemoryKit.flags.preventBlockPlace()) {
+                if (inMemoryKit.flags.get(KitFlagKeys.PREVENT_BLOCK_PLACE)) {
 
                     e.setCancelled(true);
                 }

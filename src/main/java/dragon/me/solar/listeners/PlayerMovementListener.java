@@ -1,5 +1,6 @@
 package dragon.me.solar.listeners;
 
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.match.InMemoryMatch;
@@ -35,7 +36,7 @@ public class PlayerMovementListener implements Listener {
         if (inMemoryKit == null) return;
 
         if (match.getStage() == MatchStageEnum.STARTING
-                && inMemoryKit.flags.preventMovementBeforeStart()
+                && inMemoryKit.flags.get(KitFlagKeys.PREVENT_MOVEMENT_BEFORE_START)
                 && !match.isFFA()) {
 
             Location location = e.getFrom();

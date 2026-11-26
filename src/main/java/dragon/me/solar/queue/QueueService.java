@@ -1,6 +1,10 @@
 package dragon.me.solar.queue;
 
 import dragon.me.solar.Solar;
+import dragon.me.solar.api.events.QueueJoinEvent;
+import dragon.me.solar.api.events.QueueLeaveEvent;
+import dragon.me.solar.api.queue.QueueJoinResult;
+import dragon.me.solar.hooks.api.queue.QueueImpl;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchService;
 import dragon.me.solar.match.player.TeamPlayer;
@@ -35,12 +39,15 @@ public class QueueService {
         return queue.queue.size() >= (queue.flags.teamSize() * 2);
     }
 
-    public void joinQueue(UUID playerId, String queueName) {
+    public QueueJoinResult joinQueue(UUID playerId, String queueName) {
 
         InMemoryQueue queue = queueManager.get(queueName);
 
         if (queue == null) {
-            return;
+            return QueueJoinResult.QUEUE_NOT_FOUND;
+        }
+        if (!queue.isEnabled) {
+            return QueueJoinResult.QUEUE_DISABLED;
         }
         if (matchService.isPlayerInMatchOrStarting(playerId)) {
             Player player = Bukkit.getPlayer(playerId);
@@ -49,9 +56,9 @@ public class QueueService {
                 String message = context.messageService.language().canTStartMatchDueToConflict();
                 context.messageService.send(player, message);
             }
-            return;
+            return QueueJoinResult.PLAYER_IN_MATCH;
         }
-        if (queue.queue.contains(playerId)) return;
+        if (queue.queue.contains(playerId)) return QueueJoinResult.PLAYER_ALREADY_QUEUED;
 
         // Elo requirement
         Player player = Bukkit.getPlayer(playerId);
@@ -68,7 +75,13 @@ public class QueueService {
                                 Placeholder.parsed("elo", String.valueOf(queue.flags.minRating())));
             }
 
-            return;
+            return QueueJoinResult.RATING_TOO_LOW;
+        }
+
+        QueueJoinEvent joinEvent = new QueueJoinEvent(new QueueImpl(queue), playerId);
+        Bukkit.getPluginManager().callEvent(joinEvent);
+        if (joinEvent.isCancelled()) {
+            return QueueJoinResult.CANCELLED;
         }
 
         queue.join(playerId);
@@ -78,30 +91,34 @@ public class QueueService {
             Solar.context().queueActionbarService.startActionbar(player, queue);
         }
         startMatch(Bukkit.getPlayer(playerId), queue);
+        return QueueJoinResult.JOINED;
     }
 
-    public void leaveQueue(UUID playerId, String queueName) {
+    public boolean leaveQueue(UUID playerId, String queueName) {
 
         InMemoryQueue queue = queueManager.get(queueName);
 
         if (queue == null) {
-            return;
+            return false;
         }
 
+        boolean wasQueued = queue.inQueue(playerId);
         queue.leave(playerId);
 
         Player player = Bukkit.getPlayer(playerId);
         if (player != null) {
-
             Solar.context().queueActionbarService.stopActionbar(player, queue);
         }
+        if (wasQueued) {
+            Bukkit.getPluginManager().callEvent(new QueueLeaveEvent(new QueueImpl(queue), playerId));
+        }
+        return wasQueued;
     }
 
     public void leaveAllQueues(UUID playerId) {
 
         for (Map.Entry<String, InMemoryQueue> entry : queueManager.queueManagerMap.entrySet()) {
-            entry.getValue().leave(playerId);
-            Solar.context().queueActionbarService.stopActionbar(Bukkit.getPlayer(playerId), entry.getValue());
+            leaveQueue(playerId, entry.getKey());
         }
     }
 
@@ -219,6 +236,8 @@ public class QueueService {
             match.setGridSlot(slot);
             match.setMatchSource(queue);
 
+            players.forEach(playerId ->
+                    Bukkit.getPluginManager().callEvent(new QueueLeaveEvent(new QueueImpl(queue), playerId)));
             matchService.startMatch(match, false, queue);
         }
     }

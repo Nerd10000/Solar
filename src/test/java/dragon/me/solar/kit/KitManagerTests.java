@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.configs.records.KitFlagsRecord;
 import dragon.me.solar.configs.records.KitRecord;
 import dragon.me.solar.configs.records.KitsRecord;
@@ -53,7 +54,8 @@ class KitManagerTests {
         assertThat(loaded.items).containsExactly(item);
         assertThat(loaded.armor).containsExactly(boot);
         assertThat(loaded.offhand).isSameAs(offhand);
-        assertThat(loaded.flags).isEqualTo(KitFlagsRecord.DEFAULT);
+        assertThat(loaded.flags.get(KitFlagKeys.MAX_HEALTH)).isEqualTo(20.0);
+        assertThat(loaded.flags.get(KitFlagKeys.NATURAL_REGENERATION)).isTrue();
     }
 
     @Test

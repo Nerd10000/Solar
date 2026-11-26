@@ -1,9 +1,11 @@
 package dragon.me.solar.commands.args.kit;
 
+import dragon.me.solar.api.events.KitModifiedEvent;
 import dragon.me.solar.kit.InMemoryKit;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Argument;
 import org.incendo.cloud.annotations.Command;
@@ -31,6 +33,7 @@ public class KitSetEffectsArg {
         }
 
         kit.effectList = new ArrayList<>(player.getActivePotionEffects());
+        Bukkit.getPluginManager().callEvent(new KitModifiedEvent(id, KitModifiedEvent.Change.EFFECTS));
         context.send(player, context.messages().language().kitEffectsSet(), Placeholder.parsed("kit", id));
     }
 }

@@ -125,7 +125,11 @@ public record LanguageRecord(
         @Setting("match-start-failed") String matchStartFailed,
         @Setting("arena-deleted") String arenaDeleted,
         @Setting("kit-deleted") String kitDeleted,
-        @Setting("queue-deleted") String queueDeleted) {
+        @Setting("queue-deleted") String queueDeleted,
+
+        @Setting("player-not-in-match") String playerNotInMatch,
+        @Setting("player-left-match") String playerLeftMatch,
+        @Setting("player-forfeited-match") String playerForfeitedmatch) {
 
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
@@ -282,5 +286,8 @@ public record LanguageRecord(
             "<prefix><red>The match could not be started and no match result was recorded. Your inventory, XP, and player state should be unchanged; contact staff if anything is missing.</red>",
             "<prefix><gray><color:#FCD05C><arena></color:#FCD05C> has been deleted!</gray>",
             "<prefix><gray><color:#FCD05C><kit></color:#FCD05C> has been deleted!</gray>",
-            "<prefix><gray><color:#FCD05C><queue></color:#FCD05C> has been deleted!</gray>");
+            "<prefix><gray><color:#FCD05C><queue></color:#FCD05C> has been deleted!</gray>",
+            "<prefix><red>You are not in a match!</red>",
+            "<prefix><color:#FCD05C><player></color:#FCD05C><gray> left the match!</gray>",
+            "<prefix><color:#FCD05C><player></color:#FCD05C><gray> forfeited the match!</gray>");
 }

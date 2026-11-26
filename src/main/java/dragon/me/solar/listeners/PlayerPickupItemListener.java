@@ -1,6 +1,7 @@
 package dragon.me.solar.listeners;
 
 import dragon.me.solar.Solar;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.kit.InMemoryKit;
 import dragon.me.solar.match.InMemoryMatch;
 import dragon.me.solar.match.MatchManager;
@@ -38,7 +39,7 @@ public class PlayerPickupItemListener implements Listener {
 
                 if (inMemoryKit == null) return;
 
-                if (!inMemoryKit.flags.allowItemPickup()) {
+                if (!inMemoryKit.flags.get(KitFlagKeys.ALLOW_ITEM_PICKUP)) {
                     for (InMemoryTeam team : match.getTeamList()) {
 
                         for (TeamPlayer tp : team.getMembers()) {
