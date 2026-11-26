@@ -6,6 +6,10 @@ on:
     branches: [master]
   workflow_dispatch: # Adds a "Run workflow" button for testing
 
+permissions:
+  contents: read
+  packages: read
+
 env:
   # The public repo that holds only release entries (no jar). Replace OWNER/PUBLIC-REPO.
   PUBLIC_REPO: Nerd10000/Solar-vcs
