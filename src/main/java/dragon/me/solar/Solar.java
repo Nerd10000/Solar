@@ -2,7 +2,6 @@ package dragon.me.solar;
 
 import dragon.me.solar.api.SolarAPI;
 import dragon.me.solar.api.events.KitLoadEvent;
-import dragon.me.solar.application.AntiPiracy;
 import dragon.me.solar.application.SolarContext;
 import dragon.me.solar.application.UpdateChecker;
 import dragon.me.solar.arena.DupeArenaGenerator;
@@ -63,8 +62,6 @@ public class Solar extends JavaPlugin {
         instance = this;
         context = SolarContext.create(this);
 
-        AntiPiracy.check(BuildConfig.DEV_BUILD);
-
         commandManager = PaperCommandManager.builder()
                 .executionCoordinator(ExecutionCoordinator.simpleCoordinator())
                 .buildOnEnable(this);
@@ -87,6 +84,7 @@ public class Solar extends JavaPlugin {
 
         solarApiService = new SolarApiService(this);
         solarApiService.register(new SolarApiImpl());
+
         Bukkit.getScheduler().runTask(this, () -> Bukkit.getPluginManager()
                 .callEvent(new KitLoadEvent(context.kitManager.getKits().keySet())));
 
@@ -128,7 +126,8 @@ public class Solar extends JavaPlugin {
 
         getLogger()
                 .info("Loaded in "
-                        + context.configManager.arenasRecord().arenas().size() + " arena(s)!");
+                        + context.configManager.arenasRecord().arenas().size()
+                        + " arena(s)!");
         for (Map.Entry<String, ArenaRecord> entry :
                 context.configManager.arenasRecord().arenas().entrySet()) {
             getLogger().info(" - " + entry.getKey());
@@ -147,7 +146,8 @@ public class Solar extends JavaPlugin {
 
         getLogger()
                 .info("Loaded in "
-                        + context.configManager.queuesRecord().queues().size() + " queue(s)!");
+                        + context.configManager.queuesRecord().queues().size()
+                        + " queue(s)!");
         for (Map.Entry<String, QueueRecord> entry :
                 context.configManager.queuesRecord().queues().entrySet()) {
             getLogger().info(" - " + entry.getKey());

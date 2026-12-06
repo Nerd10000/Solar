@@ -22,7 +22,9 @@ public record SettingsRecord(
         @Setting("loser-match-commands") List<String> loserMatchCommands,
         @Setting("vicotry-round-commands") List<String> victoryRoundCommands,
         @Setting("loser-round-commands") List<String> loserRoundCommands,
-        @Setting("database-configuration") DatabaseConfig databaseConfig) {
+        @Setting("database-configuration") DatabaseConfig databaseConfig,
+
+        @Setting("enable-better-replay-support") boolean enableBetterReplaySupport) {
 
     public static final SettingsRecord DEFAULTS = new SettingsRecord(
             GlobalArenaSettingsRecord.DEFAULTS,
@@ -47,7 +49,8 @@ public record SettingsRecord(
             new ArrayList<>(List.of()),
             new ArrayList<>(List.of()),
             new ArrayList<>(List.of()),
-            new DatabaseConfig("sqlite", "localhost", 3306, "solar", "root", "SUPER SECRET PASSWORD HERE!", false));
+            new DatabaseConfig("sqlite", "localhost", 3306, "solar", "root", "SUPER SECRET PASSWORD HERE!", false),
+            true);
 
     public SettingsRecord updateLobbyLocation(LobbyRecord record) {
 
@@ -66,7 +69,8 @@ public record SettingsRecord(
                 this.loserMatchCommands,
                 this.victoryRoundCommands,
                 this.loserRoundCommands,
-                this.databaseConfig);
+                this.databaseConfig,
+                this.enableBetterReplaySupport);
 
         return prev;
     }
@@ -88,7 +92,8 @@ public record SettingsRecord(
                 this.loserMatchCommands,
                 this.victoryRoundCommands,
                 this.loserRoundCommands,
-                this.databaseConfig);
+                this.databaseConfig,
+                this.enableBetterReplaySupport);
 
         return prev;
     }

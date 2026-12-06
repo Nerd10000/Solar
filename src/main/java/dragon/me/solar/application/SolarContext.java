@@ -9,7 +9,9 @@ import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.database.DatabaseManager;
 import dragon.me.solar.database.PlayerCache;
 import dragon.me.solar.duel.DuelInviteManager;
+import dragon.me.solar.hooks.Compatibilities;
 import dragon.me.solar.hooks.CompatibilityChecker;
+import dragon.me.solar.hooks.replays.BetterReplayHook;
 import dragon.me.solar.kit.KitManager;
 import dragon.me.solar.kit.KitService;
 import dragon.me.solar.match.MatchAnnouncementService;
@@ -67,6 +69,8 @@ public final class SolarContext {
     public final MessageService messageService;
     public final CompatibilityChecker compatibilityChecker;
 
+    public final BetterReplayHook betterReplayHook;
+
     private SolarContext(Solar plugin) {
         this.miniMessage = MiniMessage.miniMessage();
 
@@ -123,6 +127,13 @@ public final class SolarContext {
 
         // Compatibility
         this.compatibilityChecker = new CompatibilityChecker(plugin);
+
+        if (!compatibilityChecker.isCompatibleWith(Compatibilities.BETTER_REPLAY)) {
+            betterReplayHook = null;
+        } else {
+
+            betterReplayHook = new BetterReplayHook();
+        }
     }
 
     public static SolarContext create(Solar plugin) {

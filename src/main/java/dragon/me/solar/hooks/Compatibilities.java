@@ -4,5 +4,5 @@ public enum Compatibilities {
     FAWE,
     PAPI,
     INTAVE,
-    SKRIPT
+    BETTER_REPLAY
 }

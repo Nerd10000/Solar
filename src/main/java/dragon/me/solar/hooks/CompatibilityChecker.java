@@ -23,9 +23,9 @@ public class CompatibilityChecker {
             compatibilitiesList.add(Compatibilities.INTAVE);
         }
 
-        //        if (instance.getServer().getPluginManager().isPluginEnabled("Skript")) {
-        //            compatibilitiesList.add(Compatibilities.SKRIPT);
-        //        }
+        if (instance.getServer().getPluginManager().isPluginEnabled("BetterReplay")) {
+            compatibilitiesList.add(Compatibilities.BETTER_REPLAY);
+        }
 
         StringBuilder builder = new StringBuilder();
 

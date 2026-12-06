@@ -43,4 +43,5 @@ interface SolarAPI {
         /** Current public API semantic version. */
         const val API_VERSION: String = "2.0.2"
     }
+
 }

@@ -3,15 +3,6 @@ package dragon.me.solar.application;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Pure version comparison with no Bukkit dependency.
- *
- * Supports versions such as:
- * 0.1.3.snapshot.1
- * 0.1.3.beta.2
- * 0.1.3.rc.1
- * 0.1.3.release.1
- */
 public final class VersionComparator {
 
     private static final Map<String, Integer> WORD_RANK = Map.of(
@@ -26,10 +17,6 @@ public final class VersionComparator {
 
     private VersionComparator() {}
 
-    /**
-     * Returns true if latest is strictly newer than current.
-     * Ignores a leading v/V.
-     */
     public static boolean isNewer(String current, String latest) {
         String[] a = normalize(current);
         String[] b = normalize(latest);

@@ -206,6 +206,12 @@ public class MatchService {
 
             if (firstRound) {
                 playerStateService.saveSnapshots(match);
+
+                if (configManager.settingsRecord().enableBetterReplaySupport()
+                        && Solar.context().betterReplayHook != null) {
+                    Solar.instance().getLogger().info("[DEBUG] Started the replay!");
+                    Solar.context().betterReplayHook.startReplay(match);
+                }
             }
 
             for (int i = 0; i < members.size(); i++) {
@@ -243,6 +249,7 @@ public class MatchService {
             if (onStarted != null) {
                 onStarted.run();
             }
+
         } catch (RuntimeException error) {
             abortMatchStart(match, error);
         }
@@ -499,6 +506,12 @@ public class MatchService {
             return;
         }
 
+        if (configManager.settingsRecord().enableBetterReplaySupport() && Solar.context().betterReplayHook != null) {
+
+            Solar.instance().getLogger().info("[DEBUG] Stopped the replay!");
+            Solar.context().betterReplayHook.stopReplay(match);
+        }
+
         finishMatch(match, winner, reason);
     }
 
@@ -508,11 +521,6 @@ public class MatchService {
         match.getMembers().forEach(member -> Bukkit.getPluginManager()
                 .callEvent(new MatchPlayerLeaveEvent(apiMatch, member.uuid())));
 
-        /*
-         * The complete match is over.
-         *
-         * NOW players can be restored and sent back to the lobby.
-         */
         playerStateService.restoreAndTeleport(match);
         playerStateService.resetMaxHealth(match);
         playerStateService.resetSpectators(match);

@@ -112,14 +112,15 @@ public class FaweHook {
                 try (EditSession editSession =
                         WorldEdit.getInstance().newEditSession(new BukkitWorld(Bukkit.getWorld("arenas")))) {
 
-                    Operation operation = new ClipboardHolder(clipboard)
-                            .createPaste(editSession)
-                            .to(center)
-                            .ignoreAirBlocks(false)
-                            .copyEntities(false)
-                            .build();
+                    try (ClipboardHolder holder = new ClipboardHolder(clipboard)) {
+                        Operation operation = holder.createPaste(editSession)
+                                .to(center)
+                                .ignoreAirBlocks(false)
+                                .copyEntities(false)
+                                .build();
 
-                    Operations.complete(operation);
+                        Operations.complete(operation);
+                    }
                 }
 
                 return true;

@@ -10,4 +10,4 @@ depend:
 softdepend:
   - PlaceholderAPI
   - Intave
-  - Skript
+  - BetterReplay

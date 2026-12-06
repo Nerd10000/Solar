@@ -1,30 +1,11 @@
-buildscript {
-	repositories {
-		mavenCentral()
-	}
-
-	dependencies {
-		classpath "com.guardsquare:proguard-gradle:7.8.1"
-	}
-}
-
-import proguard.gradle.ProGuardTask
-
 plugins {
 	id 'java'
 	id("xyz.jpenilla.run-paper") version "2.3.1"
 	id("com.gradleup.shadow") version "9.6.1"
 	id("com.diffplug.spotless") version "8.9.0"
 	id("com.github.spotbugs") version "6.5.9"
-	//id("io.github.khstov.string-veil") version "0.2.1"
 }
-configurations {
-	proguardLibrary {
-		canBeResolved = true
-		canBeConsumed = false
-		extendsFrom compileOnly
-	}
-}
+
 group = 'dragon.me'
 version = '0.1.6.release.1'
 
@@ -43,12 +24,13 @@ repositories {
 
 	maven {
 		name = "CodeMC"
-		url = uri("https://repo.codemc.io/repository/maven-public/")
+		url = "https://repo.codemc.io/repository/maven-public/"
 	}
 
 	maven {
-		url 'https://jitpack.io'
+		url = 'https://jitpack.io'
 	}
+
 	maven {
 		url = 'https://repo.extendedclip.com/releases/'
 	}
@@ -58,33 +40,27 @@ repositories {
 		url = uri("https://repo.janmm14.de/repository/intave/")
 	}
 
-	//Skript
-	maven {
-		url 'https://repo.skriptlang.org/releases'
-	}
 	maven {
 		url = uri("https://maven.pkg.github.com/Nerd10000/SolarAPI")
 
 		credentials {
 			username = providers.gradleProperty("gpr.user")
-					.orElse(providers.environmentVariable("GH_USERNAME"))
-					.orNull
+				.orElse(providers.environmentVariable("GH_USERNAME"))
+				.orNull
 
 			password = providers.gradleProperty("gpr.key")
-					.orElse(providers.environmentVariable("GH_TOKEN"))
-					.orNull
+				.orElse(providers.environmentVariable("GH_TOKEN"))
+				.orNull
 		}
 	}
 }
 
 dependencies {
-	//implementation project(':solar-api')
 	implementation("dragon.me:solar-api:2.0.1") {
 		exclude group: "io.papermc.paper", module: "paper-api"
 	}
-	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
 
-	proguardLibrary(platform("com.intellectualsites.bom:bom-newest:1.56"))
+	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
 
 	compileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
 
@@ -95,138 +71,33 @@ dependencies {
 
 	implementation("org.spongepowered:configurate-yaml:4.2.0")
 
-	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
-
 	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Core")
-
 	compileOnly("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit") {
 		transitive = false
 	}
 
 	implementation("com.j256.ormlite:ormlite-core:6.1")
 	implementation("com.j256.ormlite:ormlite-jdbc:6.1")
-
 	implementation("com.github.ben-manes.caffeine:caffeine:3.2.4")
 
-	compileOnly 'me.clip:placeholderapi:2.12.3'
-
+	compileOnly("me.clip:placeholderapi:2.12.3")
 	compileOnly("de.jpx3.intave.access:intave-access:14.4.2")
+	compileOnly("com.mchange:c3p0:0.14.0")
+	compileOnly(files("libs/BetterReplay.jar"))
 
-	//Skript
-	compileOnly 'com.github.SkriptLang:Skript:2.17.0'
-
-	//MySQL
-	// Source: https://mvnrepository.com/artifact/com.mysql/mysql-connector-j
 	implementation("com.mysql:mysql-connector-j:26.10.0")
 
-
-	compileOnly 'com.mchange:c3p0:0.10.1'
-
-	// Source: https://mvnrepository.com/artifact/junit/junit
 	testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
-	// Source: https://mvnrepository.com/artifact/org.mockito/mockito-core
+	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
 	testImplementation("org.mockito:mockito-core:5.24.0")
-
-	// Source: https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api
-	testImplementation("org.junit.jupiter:junit-jupiter-api:6.1.3")
-
 	testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3")
-	// Source: https://mvnrepository.com/artifact/org.assertj/assertj-core
 	testImplementation("org.assertj:assertj-core:4.0.0-M1")
-
-	testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
-	// Source: https://mvnrepository.com/artifact/org.junit.platform/junit-platform-launcher
-	testImplementation("org.junit.platform:junit-platform-launcher:6.1.3")
-}
-
-sourceSets {
-	dev {
-		java.srcDir 'src/main/java'
-		java.srcDir layout.buildDirectory.dir('generated/dev/java')
-		resources.srcDir 'src/main/resources'
-	}
-
-	release {
-		java.srcDir 'src/main/java'
-		java.srcDir layout.buildDirectory.dir('generated/release/java')
-		resources.srcDir 'src/main/resources'
-	}
-}
-
-configurations {
-	devImplementation.extendsFrom implementation
-	devCompileOnly.extendsFrom compileOnly
-	devRuntimeOnly.extendsFrom runtimeOnly
-
-	releaseImplementation.extendsFrom implementation
-	releaseCompileOnly.extendsFrom compileOnly
-	releaseRuntimeOnly.extendsFrom runtimeOnly
-}
-
-// Generate independent BuildConfig classes.
-def registerBuildConfig = { String variant, boolean devBuild ->
-	def outputDir = layout.buildDirectory.dir("generated/${variant}/java")
-
-	tasks.register("generate${variant.capitalize()}BuildConfig") {
-		def outputFile = outputDir.get().file(
-				'dragon/me/solar/BuildConfig.java'
-		)
-
-		outputs.file(outputFile)
-
-		doLast {
-			def file = outputFile.asFile
-			file.parentFile.mkdirs()
-
-			file.text = """package dragon.me.solar;
-
-public final class BuildConfig {
-	public static final boolean DEV_BUILD = ${devBuild};
-
-	private BuildConfig() {}
-}
-"""
-		}
-	}
-}
-
-def devConfig = registerBuildConfig('dev', true)
-def releaseConfig = registerBuildConfig('release', false)
-def mainConfig = registerBuildConfig('main', true)
-
-sourceSets.main.java.srcDir(layout.buildDirectory.dir('generated/main/java'))
-
-tasks.named('compileJava') {
-	dependsOn mainConfig
-}
-
-sourceSets.dev.java.srcDir(
-		layout.buildDirectory.dir('generated/dev/java')
-)
-
-sourceSets.release.java.srcDir(
-		layout.buildDirectory.dir('generated/release/java')
-)
-
-tasks.named('compileDevJava') {
-	dependsOn devConfig
-}
-
-tasks.named('compileReleaseJava') {
-	dependsOn releaseConfig
 }
 
 tasks.test {
-
 	useJUnitPlatform()
+}
 
-}
-tasks.register('exportObfuscatorLibraries', Copy) {
-	from configurations.compileClasspath
-	from configurations.runtimeClasspath
-	into layout.buildDirectory.dir('obfuscator-libraries')
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
 spotbugs {
 	ignoreFailures = true
 	effort = 'max'
@@ -277,199 +148,64 @@ java {
 
 tasks.withType(JavaCompile).configureEach {
 	options.encoding = 'UTF-8'
+	options.release.set(targetJavaVersion)
+}
 
-	if (targetJavaVersion >= 10 || JavaVersion.current().isJava10Compatible()) {
-		options.release.set(targetJavaVersion)
+tasks.named("processResources") {
+	def props = [version: project.version]
+
+	inputs.properties props
+	filteringCharset = 'UTF-8'
+
+	filesMatching('plugin.yml') {
+		expand props
 	}
-}
-
-['dev', 'release'].each { variant ->
-	tasks.named("process${variant.capitalize()}Resources") {
-		def props = [version: project.version]
-
-		inputs.properties props
-		filteringCharset = 'UTF-8'
-
-		filesMatching('plugin.yml') {
-			expand props
-		}
-	}
-}
-def shadowJarClass = tasks.named('shadowJar').get().class
-
-tasks.register('devShadowJar', shadowJarClass) {
-	dependsOn tasks.named('devClasses')
-
-	archiveBaseName.set('Solar')
-	archiveVersion.set(project.version.toString())
-	archiveClassifier.set('dev-input')
-
-	from sourceSets.dev.output
-
-	configurations = [
-			project.configurations.devRuntimeClasspath
-	]
-
-	exclude(
-			'META-INF/*.SF',
-			'META-INF/*.DSA',
-			'META-INF/*.RSA',
-			'META-INF/SIG-*'
-	)
-
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-}
-
-tasks.register('releaseShadowJar', shadowJarClass) {
-	dependsOn tasks.named('releaseClasses')
-
-	archiveBaseName.set('Solar')
-	archiveVersion.set(project.version.toString())
-	archiveClassifier.set('release-input')
-
-	from sourceSets.release.output
-
-	configurations = [
-			project.configurations.releaseRuntimeClasspath
-	]
-
-	exclude(
-			'META-INF/*.SF',
-			'META-INF/*.DSA',
-			'META-INF/*.RSA',
-			'META-INF/SIG-*'
-	)
-
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
 tasks.jar {
 	archiveBaseName.set("Solar")
 	archiveVersion.set(project.version.toString())
 }
+
 tasks.shadowJar {
+	archiveBaseName.set("Solar")
+	archiveVersion.set(project.version.toString())
 	archiveClassifier.set("")
+
+	exclude(
+		'META-INF/*.SF',
+		'META-INF/*.DSA',
+		'META-INF/*.RSA',
+		'META-INF/SIG-*'
+	)
+
+	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 
-tasks {
-	runServer {
-		minecraftVersion("1.21.11")
-	}
-
-	build {
-		dependsOn(spotlessApply)
-		dependsOn("proguard")
-	}
+tasks.named("build") {
+	dependsOn("spotlessCheck")
 }
 
-def testDir = file("C:\\Workspace\\Szerverek\\Dragon's Test server")
+tasks.named("runServer") {
+	minecraftVersion("1.21.11")
+}
 
+def testServerDir = providers.gradleProperty("testServerDir")
+	.orElse("C:/Workspace/Szerverek/Dragon's Test server")
+	.get()
+def testServer = file(testServerDir)
 
-tasks.register('copyToTestServer') {
-	dependsOn 'devProguard'
+tasks.register("copyToTestServer", Copy) {
+	dependsOn(tasks.named("shadowJar"))
+	description = "Copies the Solar JAR to the test server."
 
-	description = 'Copies the development JAR to the test server.'
-
-	doLast {
-		def pluginsDir = new File(testDir, 'plugins')
-
-		if (!pluginsDir.exists()) {
-			throw new GradleException(
-					"Plugins directory does not exist: ${pluginsDir}"
-			)
-		}
-
-		copy {
-			from layout.buildDirectory.file(
-					"libs/${project.name}-${project.version}-dev.jar"
-			)
-			into pluginsDir
-		}
-
-		println "Copied Solar development build to ${pluginsDir}"
-	}
+	from(tasks.named("shadowJar").flatMap { it.archiveFile })
+	into(new File(testServer, "plugins"))
 }
 
 tasks.register("runTestServer", Exec) {
 	dependsOn("copyToTestServer")
 
-	workingDir(testDir)
+	workingDir(testServer)
 	commandLine("cmd", "/c", "run.bat")
-}
-
-
-/*
- * ProGuard
- *
- * Input:
- * build/libs/Solar-1.0.0.jar
- *
- * Output:
- * build/libs/Solar-1.0.0-obf.jar
- */
-def javaHome = file(System.getProperty("java.home"))
-
-
-def configureProGuard = { task, shadowTask, classifier ->
-	task.dependsOn shadowTask
-
-	task.configuration(file('proguard.pro'))
-
-	task.injars(
-			tasks.named(shadowTask).flatMap {
-				it.archiveFile
-			}
-	)
-
-	def outputName = "${project.name}-${project.version}"
-
-	if (classifier) {
-		outputName += "-${classifier}"
-	}
-
-	outputName += '.jar'
-
-	task.outjars(
-			layout.buildDirectory.file("libs/${outputName}")
-	)
-
-	// JDK libraries
-	fileTree("${javaHome}/jmods") {
-		include '*.jmod'
-	}.files.each { jmod ->
-		task.libraryjars(
-				jmod,
-				jarfilter: '!**.jar',
-				filter: '!module-info.class'
-		)
-	}
-
-	// Compile-only dependencies (Paper, FAWE, etc.)
-	configurations.proguardLibrary.resolve().each { dependency ->
-		task.libraryjars(dependency)
-	}
-}
-
-tasks.register('devProguard', ProGuardTask) {
-	configureProGuard(delegate, 'devShadowJar', 'dev')
-}
-
-tasks.register('releaseProguard', ProGuardTask) {
-	configureProGuard(delegate, 'releaseShadowJar', '')
-}
-
-// Keep compatibility with your existing "proguard" task name.
-tasks.register('proguard') {
-	dependsOn 'releaseProguard'
-}
-
-tasks.register('buildVariants') {
-	group = 'build'
-	description = 'Builds both development and release variants.'
-
-	dependsOn 'devProguard', 'releaseProguard'
-}
-
-tasks.named('build') {
-	dependsOn 'releaseProguard'
 }
