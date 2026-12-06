@@ -125,3 +125,6 @@ runs/
 NexusObfuscator/
 TestProject/
 /SolarAPI/
+
+.vscode/
+bin/
