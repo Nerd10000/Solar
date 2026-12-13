@@ -277,6 +277,8 @@ public class Solar extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new PlayerNaturalRegenListener(), this);
 
+        getServer().getPluginManager().registerEvents(new EntityDamageListener(), this);
+
         if (context.compatibilityChecker.isCompatibleWith(Compatibilities.INTAVE)) {
             getServer().getPluginManager().registerEvents(new IntavePunishmentListener(), this);
         }

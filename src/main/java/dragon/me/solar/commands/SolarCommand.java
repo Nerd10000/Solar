@@ -109,48 +109,32 @@ public class SolarCommand {
     @Permission("solar.reload")
     public void reload(CommandSourceStack stack) {
 
-        if (!(stack.getSender() instanceof Player player)) {
+        try {
+            Solar.context().configManager.reloadAll();
             stack.getSender()
                     .sendMessage(Solar.context()
                             .miniMessage
                             .deserialize(
-                                    Solar.context()
-                                            .configManager
-                                            .languageRecord()
-                                            .consoleCantRun(),
+                                    "<prefix><gray>Configuration reloaded.</gray>",
                                     Placeholder.parsed(
                                             "prefix",
                                             Solar.context()
                                                     .configManager
                                                     .languageRecord()
                                                     .prefix())));
-            return;
-        }
-
-        try {
-            Solar.context().configManager.reloadAll();
-            player.sendMessage(Solar.context()
-                    .miniMessage
-                    .deserialize(
-                            "<prefix><gray>Configuration reloaded.</gray>",
-                            Placeholder.parsed(
-                                    "prefix",
-                                    Solar.context()
-                                            .configManager
-                                            .languageRecord()
-                                            .prefix())));
         } catch (Exception e) {
             e.printStackTrace();
-            player.sendMessage(Solar.context()
-                    .miniMessage
-                    .deserialize(
-                            "<prefix><red>Failed to reload configuration.</red>",
-                            Placeholder.parsed(
-                                    "prefix",
-                                    Solar.context()
-                                            .configManager
-                                            .languageRecord()
-                                            .prefix())));
+            stack.getSender()
+                    .sendMessage(Solar.context()
+                            .miniMessage
+                            .deserialize(
+                                    "<prefix><red>Failed to reload configuration.</red>",
+                                    Placeholder.parsed(
+                                            "prefix",
+                                            Solar.context()
+                                                    .configManager
+                                                    .languageRecord()
+                                                    .prefix())));
         }
     }
 

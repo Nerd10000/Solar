@@ -27,22 +27,28 @@ public class ArenaManager {
     }
 
     public void load(ArenasRecord record) {
+        // Drop arenas that are no longer in the file.
+        ARENAS.keySet().retainAll(record.arenas().keySet());
+
         for (Map.Entry<String, ArenaRecord> entry : record.arenas().entrySet()) {
-            InMemoryArena inMemoryArena = new InMemoryArena(entry.getKey());
-            inMemoryArena.minX = entry.getValue().minX();
-            inMemoryArena.minY = entry.getValue().minY();
-            inMemoryArena.minZ = entry.getValue().minZ();
-            inMemoryArena.maxX = entry.getValue().maxX();
-            inMemoryArena.maxY = entry.getValue().maxY();
-            inMemoryArena.maxZ = entry.getValue().maxZ();
-            inMemoryArena.spawn1 = entry.getValue().spawn1();
-            inMemoryArena.spawn2 = entry.getValue().spawn2();
-            inMemoryArena.isSpawns1Set = true;
-            inMemoryArena.isSpawn2Set = true;
-            inMemoryArena.isMaxBorderSet = true;
-            inMemoryArena.isMinBorderSet = true;
-            inMemoryArena.center = entry.getValue().center();
-            create(inMemoryArena);
+            ArenaRecord saved = entry.getValue();
+            // Reuse the existing instance so references to it stay valid.
+            InMemoryArena arena = ARENAS.computeIfAbsent(entry.getKey(), InMemoryArena::new);
+
+            arena.minX = saved.minX();
+            arena.minY = saved.minY();
+            arena.minZ = saved.minZ();
+            arena.maxX = saved.maxX();
+            arena.maxY = saved.maxY();
+            arena.maxZ = saved.maxZ();
+            arena.spawn1 = saved.spawn1();
+            arena.spawn2 = saved.spawn2();
+            arena.center = saved.center();
+
+            arena.isSpawns1Set = saved.spawn1() != null;
+            arena.isSpawn2Set = saved.spawn2() != null;
+            arena.isMinBorderSet = true;
+            arena.isMaxBorderSet = true;
         }
     }
 

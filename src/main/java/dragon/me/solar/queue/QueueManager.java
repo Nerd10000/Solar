@@ -14,14 +14,17 @@ public class QueueManager {
 
     public void load(QueuesRecord queues) {
 
+        queueManagerMap.keySet().retainAll(queues.queues().keySet());
+
         for (Map.Entry<String, QueueRecord> entry : queues.queues().entrySet()) {
+            QueueRecord saved = entry.getValue();
 
             InMemoryQueue queue =
-                    new InMemoryQueue(entry.getKey(), entry.getValue().kit());
-            queue.flags = entry.getValue().flags();
-            queue.isEnabled = entry.getValue().isEnabled();
+                    queueManagerMap.computeIfAbsent(entry.getKey(), id -> new InMemoryQueue(id, saved.kit()));
 
-            queueManagerMap.put(entry.getKey(), queue);
+            queue.kitId = saved.kit();
+            queue.flags = saved.flags();
+            queue.isEnabled = saved.isEnabled();
         }
     }
 

@@ -11,7 +11,8 @@ public record QueueFlagsRecord(
         @Setting("min-rating") int minRating,
         @Setting("permission") String permission,
         @Setting("min-party-size") int minPartySize,
-        @Setting("max-party-size") int maxPartySize) {
+        @Setting("max-party-size") int maxPartySize,
+        @Setting("rounds") int rounds) {
 
-    public static final QueueFlagsRecord DEFAULT = new QueueFlagsRecord("None", 1, false, 0, "", 0, 0);
+    public static final QueueFlagsRecord DEFAULT = new QueueFlagsRecord("None", 1, false, 0, "", 0, 0, 1);
 }

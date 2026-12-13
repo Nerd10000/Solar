@@ -22,7 +22,7 @@ class ArenaManagerResolutionTests {
                 new ItemStack[0],
                 mock(ItemStack.class),
                 new KitFlagsRecord(
-                        20, true, true, true, -1, -1, -1, false, false, false, false, true, List.of("desert")));
+                        20, true, true, true, -1, -1, -1, false, false, false, false, true, 3, List.of("desert")));
 
         assertThat(arenaManager.resolveArenaName("DESERT", kit)).isEqualTo("Desert");
     }

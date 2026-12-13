@@ -26,7 +26,8 @@ public class QueueSetFlags {
             @Flag("min-rating") @Default("0") Integer minRating,
             @Flag("permission") @Default("") String permission,
             @Flag("min-party-size") @Default("0") Integer minPartySize,
-            @Flag("max-party-size") @Default("-1") Integer maxPartySize) {
+            @Flag("max-party-size") @Default("-1") Integer maxPartySize,
+            @Flag("rounds") @Default("1") Integer rounds) {
 
         if (!(stack.getSender() instanceof Player p)) {
 
@@ -49,7 +50,8 @@ public class QueueSetFlags {
                 minRating != null ? minRating : 0,
                 permission != null ? permission : "",
                 minPartySize != null ? minPartySize : 1,
-                maxPartySize != null ? maxPartySize : 1);
+                maxPartySize != null ? maxPartySize : 1,
+                rounds != null ? rounds : 1);
 
         context.send(p, context.messages().language().queueFlagsSet(), Placeholder.parsed("queue", queue.name));
     }

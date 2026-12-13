@@ -27,13 +27,19 @@ public class ConfigManager {
         Path folder = solar.getDataPath();
 
         try {
-            languageLoader = new ConfigLoader<>(folder.resolve("language.yml"), LanguageRecord.class);
+            languageLoader = new ConfigLoader<>(
+                    folder.resolve("language.yml"),
+                    LanguageRecord.class,
+                    Solar.instance().getLogger());
             languageRecord = languageLoader.load(LanguageRecord.DEFAULTS);
         } catch (ConfigurateException e) {
             throw new RuntimeException(e);
         }
 
-        settingsLoader = new ConfigLoader<>(folder.resolve("config.yml"), SettingsRecord.class);
+        settingsLoader = new ConfigLoader<>(
+                folder.resolve("config.yml"),
+                SettingsRecord.class,
+                Solar.instance().getLogger());
 
         try {
             settingsRecord = settingsLoader.load(SettingsRecord.DEFAULTS);
@@ -42,7 +48,10 @@ public class ConfigManager {
         }
 
         try {
-            arenaLoader = new ConfigLoader<>(folder.resolve("arenas.yml"), ArenasRecord.class);
+            arenaLoader = new ConfigLoader<>(
+                    folder.resolve("arenas.yml"),
+                    ArenasRecord.class,
+                    Solar.instance().getLogger());
 
             arenasRecord = arenaLoader.load(ArenasRecord.DEFAULTS);
         } catch (ConfigurateException e) {
@@ -50,7 +59,10 @@ public class ConfigManager {
         }
 
         try {
-            kitLoader = new ConfigLoader<>(folder.resolve("kits.yml"), KitsRecord.class);
+            kitLoader = new ConfigLoader<>(
+                    folder.resolve("kits.yml"),
+                    KitsRecord.class,
+                    Solar.instance().getLogger());
 
             kitsRecord = kitLoader.load(KitsRecord.DEFAULTS);
 
@@ -60,7 +72,10 @@ public class ConfigManager {
 
         try {
 
-            queuesLoader = new ConfigLoader<>(folder.resolve("queues.yml"), QueuesRecord.class);
+            queuesLoader = new ConfigLoader<>(
+                    folder.resolve("queues.yml"),
+                    QueuesRecord.class,
+                    Solar.instance().getLogger());
             queuesRecord = queuesLoader.load(QueuesRecord.DEFAULTS);
 
         } catch (ConfigurateException e) {
@@ -73,22 +88,24 @@ public class ConfigManager {
             if (languageLoader != null) {
                 languageRecord = languageLoader.load(LanguageRecord.DEFAULTS);
             }
-            if (queuesLoader != null) {
-                queuesRecord = queuesLoader.load(QueuesRecord.DEFAULTS);
-            }
             if (settingsLoader != null) {
                 settingsRecord = settingsLoader.load(SettingsRecord.DEFAULTS);
             }
-
             if (arenaLoader != null) {
                 arenasRecord = arenaLoader.load(ArenasRecord.DEFAULTS);
+                Solar.context().arenaManager.load(arenasRecord);
             }
 
             if (kitLoader != null) {
                 kitsRecord = kitLoader.load(KitsRecord.DEFAULTS);
+                Solar.context().kitManager.load(kitsRecord);
+            }
+            if (queuesLoader != null) {
+                queuesRecord = queuesLoader.load(QueuesRecord.DEFAULTS);
+                Solar.context().queueManager.load(queuesRecord);
             }
         } catch (ConfigurateException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Failed to reload configs", e);
         }
     }
 

@@ -1,6 +1,7 @@
 package dragon.me.solar.match;
 
 import dragon.me.solar.Solar;
+import dragon.me.solar.api.kit.KitFlagKeys;
 import dragon.me.solar.configs.ConfigManager;
 import dragon.me.solar.match.player.TeamPlayer;
 import dragon.me.solar.match.utils.MatchStageEnum;
@@ -12,37 +13,56 @@ import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
 public class MatchCountdownService {
+
     private final Solar plugin;
     private final ConfigManager configManager;
     private final MessageService messages;
 
-    public MatchCountdownService(Solar plugin, ConfigManager configManager, MessageService messages) {
+    public MatchCountdownService(final Solar plugin, final ConfigManager configManager, final MessageService messages) {
         this.plugin = plugin;
         this.configManager = configManager;
         this.messages = messages;
     }
 
-    public void start(InMemoryMatch match) {
-        final int seconds = 3;
+    public void start(final InMemoryMatch match) {
+        final int seconds =
+                Solar.context().kitManager.getKit(match.getKit()).flags.get(KitFlagKeys.COUNTDOWN);
+
+        final String countdownSound =
+                configManager.settingsRecord().soundRecords().countdownSound();
+
+        final String startSound = configManager.settingsRecord().soundRecords().startSound();
+
         for (int i = 0; i < seconds; i++) {
-            int secondsLeft = seconds - i;
+            final int secondsLeft = seconds - i;
+
             Bukkit.getScheduler()
                     .runTaskLater(
                             plugin,
                             () -> {
-                                String sound = configManager
-                                        .settingsRecord()
-                                        .soundRecords()
-                                        .countdownSound();
-                                for (TeamPlayer teamPlayer : match.getMembers()) {
-                                    Player player = Bukkit.getPlayer(teamPlayer.uuid());
+                                if (match.getStage() != MatchStageEnum.STARTING) {
+                                    return;
+                                }
+
+                                for (final TeamPlayer teamPlayer : match.getMembers()) {
+                                    final Player player = Bukkit.getPlayer(teamPlayer.uuid());
+
                                     if (player == null) {
                                         continue;
                                     }
-                                    SoundUtils.playConfiguredSound(player, sound, Sound.BLOCK_NOTE_BLOCK_PLING);
+
+                                    SoundUtils.playConfiguredSound(
+                                            player, countdownSound, Sound.BLOCK_NOTE_BLOCK_PLING);
+
                                     messages.send(
                                             player,
                                             messages.language().matchStartingMessage(),
+                                            Placeholder.parsed("count", String.valueOf(secondsLeft)));
+
+                                    messages.sendTitle(
+                                            player,
+                                            messages.language().countdownTitle(),
+                                            messages.language().countdownSubtitle(),
                                             Placeholder.parsed("count", String.valueOf(secondsLeft)));
                                 }
                             },
@@ -53,19 +73,29 @@ public class MatchCountdownService {
                 .runTaskLater(
                         plugin,
                         () -> {
+                            if (match.getStage() != MatchStageEnum.STARTING) {
+                                return;
+                            }
+
                             match.setStage(MatchStageEnum.ONGOING);
-                            for (TeamPlayer teamPlayer : match.getMembers()) {
-                                Player player = Bukkit.getPlayer(teamPlayer.uuid());
+
+                            for (final TeamPlayer teamPlayer : match.getMembers()) {
+                                final Player player = Bukkit.getPlayer(teamPlayer.uuid());
+
                                 if (player == null) {
                                     continue;
                                 }
-                                SoundUtils.playConfiguredSound(
+
+                                messages.sendTitle(
                                         player,
-                                        configManager
-                                                .settingsRecord()
-                                                .soundRecords()
-                                                .startSound(),
-                                        Sound.BLOCK_BEACON_ACTIVATE);
+                                        messages.language().countdownEndTitle(),
+                                        messages.language().countdownEndSubtitle(),
+                                        0,
+                                        20,
+                                        5);
+
+                                SoundUtils.playConfiguredSound(player, startSound, Sound.BLOCK_BEACON_ACTIVATE);
+
                                 messages.send(player, messages.language().matchBegin());
                             }
                         },

@@ -24,6 +24,8 @@ public record SettingsRecord(
         @Setting("loser-round-commands") List<String> loserRoundCommands,
         @Setting("database-configuration") DatabaseConfig databaseConfig,
 
+        @Setting("round-delay") int roundDelay,
+
         @Setting("enable-better-replay-support") boolean enableBetterReplaySupport) {
 
     public static final SettingsRecord DEFAULTS = new SettingsRecord(
@@ -50,6 +52,7 @@ public record SettingsRecord(
             new ArrayList<>(List.of()),
             new ArrayList<>(List.of()),
             new DatabaseConfig("sqlite", "localhost", 3306, "solar", "root", "SUPER SECRET PASSWORD HERE!", false),
+            2,
             true);
 
     public SettingsRecord updateLobbyLocation(LobbyRecord record) {
@@ -70,6 +73,7 @@ public record SettingsRecord(
                 this.victoryRoundCommands,
                 this.loserRoundCommands,
                 this.databaseConfig,
+                this.roundDelay,
                 this.enableBetterReplaySupport);
 
         return prev;
@@ -93,6 +97,7 @@ public record SettingsRecord(
                 this.victoryRoundCommands,
                 this.loserRoundCommands,
                 this.databaseConfig,
+                this.roundDelay,
                 this.enableBetterReplaySupport);
 
         return prev;

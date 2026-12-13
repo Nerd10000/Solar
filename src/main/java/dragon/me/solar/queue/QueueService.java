@@ -148,6 +148,7 @@ public class QueueService {
             }
             var kit = Solar.context().kitManager.getKit(queue.kitId);
             String arenaName = kit == null ? null : Solar.context().arenaManager.resolveArenaName("random", kit);
+
             if (arenaName == null) {
                 Solar.instance()
                         .getLogger()
@@ -169,7 +170,8 @@ public class QueueService {
                 return;
             }
 
-            List<UUID> players = Arrays.asList(queue.getNextParticipants(queue.flags.teamSize() * 2));
+            List<UUID> players = Arrays.asList(queue.getBestParticipants(
+                    (queue.flags.teamSize() * 2), Solar.context().cache.getElo(p.getUniqueId(), queue.name)));
 
             List<List<UUID>> teams = new ArrayList<>();
 

@@ -37,6 +37,7 @@ import org.bukkit.command.CommandException;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
 import org.jetbrains.annotations.Nullable;
 
 public class MatchService {
@@ -110,7 +111,8 @@ public class MatchService {
                 Bukkit.getPluginManager().callEvent(new MatchCreateEvent(new MatchImpl(match)));
             }
             BlockVector3 center = gridManager.getCenter(match.getGridSlot());
-            FaweHook.pasteArena(match.getArenaName(), center).whenComplete((success, error) -> {
+            // On the first round the slot is still empty, so air can be skipped.
+            FaweHook.pasteArena(match.getArenaName(), center, firstRound).whenComplete((success, error) -> {
                 try {
                     Bukkit.getScheduler()
                             .runTask(
@@ -249,7 +251,6 @@ public class MatchService {
             if (onStarted != null) {
                 onStarted.run();
             }
-
         } catch (RuntimeException error) {
             abortMatchStart(match, error);
         }
@@ -320,7 +321,6 @@ public class MatchService {
     }
 
     private boolean prepareArena(InMemoryMatch match, boolean isFFA) {
-
         World world = Bukkit.getWorld("arenas");
 
         if (world == null) {
@@ -341,15 +341,12 @@ public class MatchService {
         Location team2Spawn = arena.spawn2.toLocation(world, center);
 
         if (!isFFA) {
-
             if (match.getTeamList().size() != 2
                     || !teleportTeam(match.getTeamList().get(0), team1Spawn)
                     || !teleportTeam(match.getTeamList().get(1), team2Spawn)) {
                 return false;
             }
-
         } else {
-
             if (arena.center == null) {
                 Solar.instance().getLogger().severe("FFA center is not configured for " + arena.name);
                 return false;
@@ -381,8 +378,7 @@ public class MatchService {
         }
         Solar.instance()
                 .getLogger()
-                .info("Starting round "
-                        + match.getCurrentRound()
+                .info("Starting round " + match.getCurrentRound()
                         + " / FT"
                         + match.getRounds()
                         + " with "
@@ -425,9 +421,11 @@ public class MatchService {
     }
 
     public void endMatch(InMemoryMatch match, @Nullable InMemoryTeam winner, MatchEndReason reason) {
-        if (match.getStage() == MatchStageEnum.ENDED) {
+        if (match.getStage() != MatchStageEnum.ONGOING) {
             return;
         }
+
+        match.setStage(MatchStageEnum.STARTING);
 
         if (winner != null) {
             winner.setRoundWins(winner.getRoundWins() + 1);
@@ -437,86 +435,141 @@ public class MatchService {
 
         playerStateService.clearInventories(match);
         playerStateService.resetMaxHealth(match);
+        resetCombatState(match);
 
         String winnerName = announcementService.resolveWinnerName(winner);
-
         announcementService.announceResults(match, winner, winnerName, reason);
 
         boolean matchFinished = winner != null && winner.getRoundWins() >= match.getRounds();
 
         if (!matchFinished) {
+            if (winner != null) {
+                for (String command : configManager.settingsRecord().victoryRoundCommands()) {
+                    for (TeamPlayer tp : winner.getMembers()) {
+                        Player player = Bukkit.getPlayer(tp.uuid());
 
-            for (String c : configManager.settingsRecord().victoryRoundCommands()) {
-
-                for (TeamPlayer tp : winner.getMembers()) {
-                    Player p = Bukkit.getPlayer(tp.uuid());
-
-                    if (p == null) {
-                        continue;
-                    }
-
-                    try {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
-                    } catch (CommandException e) {
-                        Solar.instance()
-                                .getLogger()
-                                .warning("An error happened while executing '" + c + "'. Message: " + e.getMessage());
-                    }
-                }
-            }
-
-            for (String c : configManager.settingsRecord().loserRoundCommands()) {
-
-                for (TeamPlayer tp : match.getMembers()) {
-                    Player p = Bukkit.getPlayer(tp.uuid());
-
-                    if (winner.getMembers().contains(tp)) continue;
-
-                    if (p == null) {
-                        continue;
-                    }
-
-                    try {
-                        Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", p.getName()));
-                    } catch (CommandException e) {
-                        Solar.instance()
-                                .getLogger()
-                                .warning("An error happened while executing '" + c + "'. Message: " + e.getMessage());
-                    }
-                }
-            }
-
-            InMemoryArena arena = Solar.context().arenaManager.getArena(match.getArenaName());
-
-            Location center = arena.center.toLocation(Bukkit.getWorld("arenas"), arena.getPasteOrigin());
-            int offset = Solar.context().configManager.settingsRecord().arena().offset();
-
-            Objects.requireNonNull(Bukkit.getWorld("arenas")).getNearbyEntities(center, offset, offset, offset).stream()
-                    .forEach(entity -> {
-                        if (entity instanceof Player) {
-
-                        } else {
-
-                            entity.remove();
+                        if (player == null) {
+                            continue;
                         }
-                    });
 
-            startMatch(match, match.isFFA(), match.getMatchSource());
+                        try {
+                            Bukkit.dispatchCommand(
+                                    Bukkit.getConsoleSender(), command.replace("%player%", player.getName()));
+                        } catch (CommandException e) {
+                            Solar.instance()
+                                    .getLogger()
+                                    .warning("An error happened while executing '" + command
+                                            + "'. Message: "
+                                            + e.getMessage());
+                        }
+                    }
+                }
+
+                for (String command : configManager.settingsRecord().loserRoundCommands()) {
+                    for (TeamPlayer tp : match.getMembers()) {
+                        if (winner.getMembers().contains(tp)) {
+                            continue;
+                        }
+
+                        Player player = Bukkit.getPlayer(tp.uuid());
+
+                        if (player == null) {
+                            continue;
+                        }
+
+                        try {
+                            Bukkit.dispatchCommand(
+                                    Bukkit.getConsoleSender(), command.replace("%player%", player.getName()));
+                        } catch (CommandException e) {
+                            Solar.instance()
+                                    .getLogger()
+                                    .warning("An error happened while executing '" + command
+                                            + "'. Message: "
+                                            + e.getMessage());
+                        }
+                    }
+                }
+            }
+
+            World world = Bukkit.getWorld("arenas");
+
+            if (world != null) {
+                BlockVector3 center = gridManager.getCenter(match.getGridSlot());
+                int offset = configManager.settingsRecord().arena().offset();
+
+                world
+                        .getNearbyEntities(
+                                new Location(world, center.x(), center.y(), center.z()), offset, offset, offset)
+                        .stream()
+                        .filter(entity -> !(entity instanceof Player))
+                        .forEach(Entity::remove);
+            }
+
+            long delayTicks = Math.max(0L, configManager.settingsRecord().roundDelay()) * 20L;
+
+            Bukkit.getScheduler()
+                    .runTaskLater(
+                            Solar.instance(),
+                            () -> {
+                                if (match.getStage() != MatchStageEnum.STARTING) {
+                                    return;
+                                }
+
+                                startMatch(match, match.isFFA(), match.getMatchSource());
+                            },
+                            delayTicks);
 
             return;
         }
 
         if (configManager.settingsRecord().enableBetterReplaySupport() && Solar.context().betterReplayHook != null) {
-
             Solar.instance().getLogger().info("[DEBUG] Stopped the replay!");
             Solar.context().betterReplayHook.stopReplay(match);
         }
 
-        finishMatch(match, winner, reason);
+        long delayTicks = Math.max(0L, configManager.settingsRecord().roundDelay()) * 20L;
+
+        Bukkit.getScheduler()
+                .runTaskLater(
+                        Solar.instance(),
+                        () -> {
+                            if (match.getStage() != MatchStageEnum.STARTING) {
+                                return;
+                            }
+
+                            finishMatch(match, winner, reason);
+                        },
+                        delayTicks);
+    }
+
+    private void resetCombatState(InMemoryMatch match) {
+        for (TeamPlayer member : match.getMembers()) {
+            Player player = Bukkit.getPlayer(member.uuid());
+
+            if (player == null || player.isDead()) {
+                continue;
+            }
+
+            for (PotionEffect effect : List.copyOf(player.getActivePotionEffects())) {
+                player.removePotionEffect(effect.getType());
+            }
+
+            player.setAbsorptionAmount(0);
+            player.setHealth(player.getMaxHealth());
+            player.setFireTicks(0);
+            player.setFreezeTicks(0);
+            player.setFallDistance(0);
+            player.setArrowsInBody(0);
+        }
     }
 
     public void finishMatch(InMemoryMatch match, InMemoryTeam winner, MatchEndReason reason) {
+        if (match.getStage() == MatchStageEnum.ENDED) {
+            return;
+        }
+
         match.setStage(MatchStageEnum.ENDED);
+
         MatchImpl apiMatch = new MatchImpl(match);
         match.getMembers().forEach(member -> Bukkit.getPluginManager()
                 .callEvent(new MatchPlayerLeaveEvent(apiMatch, member.uuid())));
@@ -536,21 +589,18 @@ public class MatchService {
                 .callEvent(new MatchEndEvent(apiMatch, apiReason, winner == null ? null : new TeamImpl(winner)));
 
         for (String c : configManager.settingsRecord().victoryMatchCommands()) {
-
             if (winner != null) {
-
                 for (TeamPlayer p : winner.getMembers()) {
-
                     Player player = Bukkit.getPlayer(p.uuid());
 
                     if (player != null) {
-
                         try {
                             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), c.replace("%player%", player.getName()));
                         } catch (CommandException e) {
                             Solar.instance()
                                     .getLogger()
-                                    .warning("An error happened while executing '" + c + "'. Message: "
+                                    .warning("An error happened while executing '" + c
+                                            + "'. Message: "
                                             + e.getMessage());
                         }
                     }
@@ -562,14 +612,11 @@ public class MatchService {
          * Update W/L only once for the entire FT X match.
          */
         for (InMemoryTeam team : match.getTeamList()) {
-
             boolean isWinner = team.equals(winner);
 
             for (TeamPlayer tp : team.getMembers()) {
-
                 if (isWinner) {
                     for (String c : configManager.settingsRecord().victoryMatchCommands()) {
-
                         Player p = Bukkit.getPlayer(tp.uuid());
 
                         if (p == null) {
@@ -581,14 +628,13 @@ public class MatchService {
                         } catch (CommandException e) {
                             Solar.instance()
                                     .getLogger()
-                                    .warning("An error happened while executing '" + c + "'. Message: "
+                                    .warning("An error happened while executing '" + c
+                                            + "'. Message: "
                                             + e.getMessage());
                         }
                     }
                 } else {
-
                     for (String c : configManager.settingsRecord().loserMatchCommands()) {
-
                         Player p = Bukkit.getPlayer(tp.uuid());
 
                         if (p == null) {
@@ -600,7 +646,8 @@ public class MatchService {
                         } catch (CommandException e) {
                             Solar.instance()
                                     .getLogger()
-                                    .warning("An error happened while executing '" + c + "'. Message: "
+                                    .warning("An error happened while executing '" + c
+                                            + "'. Message: "
                                             + e.getMessage());
                         }
                     }
@@ -634,7 +681,6 @@ public class MatchService {
         if (match.getTeamList().size() == 2
                 && match.getMatchSource() != null
                 && !match.getMatchSource().flags.weight().equalsIgnoreCase("None")) {
-
             InMemoryTeam loser = null;
 
             for (InMemoryTeam team : match.getTeamList()) {
@@ -661,7 +707,6 @@ public class MatchService {
     }
 
     public void terminate(InMemoryMatch match) {
-
         finishMatch(match, null, MatchEndReason.TERMINATED);
     }
 
@@ -675,7 +720,14 @@ public class MatchService {
         gridManager.free(gridSlot);
         if (arenaName != null) {
             BlockVector3 center = gridManager.getCenter(gridSlot);
-            FaweHook.clearArenaSync(arenaName, center);
+            FaweHook.clearArena(arenaName, center)
+                    .whenComplete((ignored, error) -> Bukkit.getScheduler().runTask(Solar.instance(), () -> {
+                        if (error != null) {
+                            Solar.instance().getLogger().log(Level.SEVERE, "Could not clear slot " + gridSlot, error);
+                            return;
+                        }
+                        gridManager.free(gridSlot);
+                    }));
         }
     }
 }

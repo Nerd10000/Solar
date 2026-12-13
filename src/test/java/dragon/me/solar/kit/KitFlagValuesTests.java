@@ -43,6 +43,7 @@ class KitFlagValuesTests {
                 true,
                 false,
                 false,
+                3,
                 List.of("Desert"),
                 Map.of(customKey.getId(), "2.75", "future-addon:opaque", "future-value"));
 
@@ -61,7 +62,7 @@ class KitFlagValuesTests {
     @Test
     void legacyConstructorStillUsesTheExistingConfigurationFields() {
         KitFlagsRecord record =
-                new KitFlagsRecord(20, true, true, true, -1, -1, -1, false, false, false, false, true, List.of("*"));
+                new KitFlagsRecord(20, true, true, true, -1, -1, -1, false, false, false, false, true, 3, List.of("*"));
 
         assertThat(record.customFlags()).isEmpty();
         assertThat(record.naturalRegeneration()).isTrue();
