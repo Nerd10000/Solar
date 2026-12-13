@@ -1,10 +1,12 @@
 package dragon.me.solar.configs;
 
-import dragon.me.solar.Solar;
 import dragon.me.solar.configs.utils.ItemStackSerializer;
 import dragon.me.solar.configs.utils.PotionEffectSerializer;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.logging.Logger;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.spongepowered.configurate.CommentedConfigurationNode;
@@ -15,18 +17,20 @@ import org.spongepowered.configurate.yaml.YamlConfigurationLoader;
 
 public class ConfigLoader<T> {
 
-    private final Class<T> type;
-    private final Path path;
+    /** Number of spaces per nesting level in the written YAML. */
+    private static final int YAML_INDENT = 4;
 
-    private YamlConfigurationLoader loader;
+    private final Path path;
+    private final Class<T> type;
+    private final Logger logger;
+    private final YamlConfigurationLoader loader;
+
     private CommentedConfigurationNode root;
 
-    public ConfigLoader(Path path, Class<T> type) {
+    public ConfigLoader(Path path, Class<T> type, Logger logger) {
         this.path = path;
         this.type = type;
-    }
-
-    public T load(T defaults) throws ConfigurateException {
+        this.logger = logger;
 
         TypeSerializerCollection serializers = TypeSerializerCollection.builder()
                 .registerAll(TypeSerializerCollection.defaults())
@@ -34,50 +38,54 @@ public class ConfigLoader<T> {
                 .register(PotionEffect.class, new PotionEffectSerializer())
                 .build();
 
-        loader = YamlConfigurationLoader.builder()
+        this.loader = YamlConfigurationLoader.builder()
                 .path(path)
-                .indent(4)
+                .indent(YAML_INDENT)
                 .nodeStyle(NodeStyle.BLOCK)
-                .defaultOptions(op -> op.serializers(serializers))
+                .defaultOptions(options -> options.serializers(serializers))
                 .build();
+    }
 
-        if (Files.notExists(path)) {
-            try {
-                Files.createDirectories(path.getParent());
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-            }
+    public T load(T defaults) throws ConfigurateException {
+        createParentDirectories();
 
-            root = loader.createNode();
-            root.set(type, defaults);
-            loader.save(root);
+        boolean newFile = Files.notExists(path);
+        root = newFile ? loader.createNode() : loader.load();
 
-            return defaults;
-        }
-
-        root = loader.load();
-
-        // Create a node representing the defaults and merge into the loaded root.
-        CommentedConfigurationNode defaultNode = loader.createNode();
-        defaultNode.set(type, defaults);
-
-        root.mergeFrom(defaultNode);
-
-        T config = root.get(type);
-
+        // Missing keys fall back to the config class's field initializers.
+        T config = newFile ? defaults : root.get(type);
         if (config == null) {
-            // Fallback in case mapping failed.
             config = defaults;
-            root.set(type, config);
-            loader.save(root);
         }
+
+        // Writes newly added options back to the file.
+        root.set(type, config);
+        loader.save(root);
 
         return config;
     }
 
     public void save(T config) throws ConfigurateException {
+        if (root == null) {
+            throw new IllegalStateException("load() must be called before save(): " + path);
+        }
+
         root.set(type, config);
         loader.save(root);
-        Solar.instance().getLogger().info("Saved config file: " + path.getFileName());
+
+        logger.info("Saved config file: " + path.getFileName());
+    }
+
+    private void createParentDirectories() {
+        Path parent = path.getParent();
+        if (parent == null) {
+            return;
+        }
+
+        try {
+            Files.createDirectories(parent);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to create configuration directory: " + parent, e);
+        }
     }
 }

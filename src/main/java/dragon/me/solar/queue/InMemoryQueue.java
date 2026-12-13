@@ -1,15 +1,19 @@
 package dragon.me.solar.queue;
 
+import dragon.me.solar.Solar;
 import dragon.me.solar.configs.records.QueueFlagsRecord;
 import dragon.me.solar.configs.records.QueueRecord;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Queue;
+import java.util.Random;
 import java.util.UUID;
 
 public class InMemoryQueue {
 
-    public final String kitId;
+    public String kitId;
     public Queue<UUID> queue = new ArrayDeque<>();
 
     public final String name;
@@ -63,6 +67,44 @@ public class InMemoryQueue {
         return results;
     }
 
+    public UUID[] getBestParticipants(int amount, int baseline) {
+
+        if (queue.size() < amount) {
+            return new UUID[0];
+        }
+
+        if (!Solar.context().configManager.settingsRecord().ratingSettings().enableSkillBasedMatchMaking()) {
+            return getNextParticipants(amount);
+        }
+
+        List<Candinate> queueMembers = new ArrayList<>();
+
+        queue.iterator().forEachRemaining(m -> {
+            queueMembers.add(new Candinate(m, Math.abs(Solar.context().cache.getElo(m, this.name) - baseline)));
+        });
+
+        UUID[] best = new UUID[amount];
+        Random random = new Random();
+
+        for (int i = 0; i < amount; i++) {
+            int minDelta =
+                    queueMembers.stream().mapToInt(Candinate::difference).min().orElseThrow();
+
+            List<Candinate> closest = queueMembers.stream()
+                    .filter(c -> c.difference() == minDelta)
+                    .toList();
+
+            Candinate selected = closest.get(random.nextInt(closest.size()));
+
+            best[i] = selected.player();
+
+            queue.remove(selected.player());
+            queueMembers.remove(selected);
+        }
+
+        return best;
+    }
+
     public boolean isEnoughForNextMatch(int teamSize) {
 
         return queue.size() >= teamSize * 2;
@@ -72,4 +114,6 @@ public class InMemoryQueue {
 
         return new QueueRecord(name, kitId, isEnabled, flags);
     }
+
+    public static record Candinate(UUID player, int difference) {}
 }

@@ -23,19 +23,24 @@ public class KitManager {
 
     public void load(KitsRecord record) {
 
-        for (Map.Entry<String, KitRecord> e : record.kits().entrySet()) {
+        Map<String, InMemoryKit> loaded = new HashMap<>();
 
-            kits.put(
-                    e.getKey(),
+        for (Map.Entry<String, KitRecord> entry : record.kits().entrySet()) {
+            KitRecord kit = entry.getValue();
+            loaded.put(
+                    entry.getKey(),
                     new InMemoryKit(
-                            e.getValue().id(),
-                            e.getValue().items(),
-                            e.getValue().potionEffects(),
-                            e.getValue().armor(),
-                            e.getValue().offhand(),
-                            e.getValue().flags(),
+                            kit.id(),
+                            kit.items(),
+                            kit.potionEffects(),
+                            kit.armor(),
+                            kit.offhand(),
+                            kit.flags(),
                             flagRegistry));
         }
+
+        kits.clear();
+        kits.putAll(loaded);
     }
 
     public boolean create(InMemoryKit kit) {

@@ -42,6 +42,7 @@ public class KitSetFlagsArg {
             @Flag("prevent-item-drop") @Default("false") Boolean preventItemDrop,
             @Flag("allow-item-pickup") @Default("true") Boolean allowItemPickup,
             @Flag("prevent-movement-before-start") @Default("false") Boolean preventMovementBeforeStart,
+            @Flag("countdown") @Default("3") Integer countdown,
             @Flag("maps") String maps) {
         if (!(stack.getSender() instanceof Player player)) {
             context.sendConsoleError(stack);
@@ -78,7 +79,9 @@ public class KitSetFlagsArg {
                         preventItemDrop != null && preventItemDrop,
                         preventMovementBeforeStart != null && preventMovementBeforeStart,
                         allowItemPickup == null || allowItemPickup,
+                        countdown != null ? countdown : 3,
                         !allowedMaps.isEmpty() ? allowedMaps : new ArrayList<>(List.of("*"))));
+
         Bukkit.getPluginManager().callEvent(new KitModifiedEvent(kit, KitModifiedEvent.Change.FLAGS));
 
         context.send(player, context.messages().language().kitFlagsSet(), Placeholder.parsed("kit", kit));

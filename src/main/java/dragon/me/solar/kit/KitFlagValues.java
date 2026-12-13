@@ -31,6 +31,7 @@ public final class KitFlagValues {
         flags.set(KitFlagKeys.PREVENT_ITEM_DROP, record.preventItemDrop());
         flags.set(KitFlagKeys.PREVENT_MOVEMENT_BEFORE_START, record.preventMovementBeforeStart());
         flags.set(KitFlagKeys.ALLOW_ITEM_PICKUP, record.allowItemPickup());
+        flags.set(KitFlagKeys.COUNTDOWN, record.countdown());
         flags.set(KitFlagKeys.MAPS, record.maps());
     }
 
@@ -51,6 +52,7 @@ public final class KitFlagValues {
                 flags.get(KitFlagKeys.PREVENT_ITEM_DROP),
                 flags.get(KitFlagKeys.PREVENT_MOVEMENT_BEFORE_START),
                 flags.get(KitFlagKeys.ALLOW_ITEM_PICKUP),
+                flags.get(KitFlagKeys.COUNTDOWN),
                 flags.get(KitFlagKeys.MAPS),
                 customFlags);
     }

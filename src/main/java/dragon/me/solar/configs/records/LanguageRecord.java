@@ -129,7 +129,13 @@ public record LanguageRecord(
 
         @Setting("player-not-in-match") String playerNotInMatch,
         @Setting("player-left-match") String playerLeftMatch,
-        @Setting("player-forfeited-match") String playerForfeitedmatch) {
+        @Setting("player-forfeited-match") String playerForfeitedmatch,
+
+        @Setting("countdown-title") String countdownTitle,
+        @Setting("countdown-subtitle") String countdownSubtitle,
+
+        @Setting("countdown-end-title") String countdownEndTitle,
+        @Setting("countdown-end-subtitle") String countdownEndSubtitle) {
 
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
@@ -289,5 +295,9 @@ public record LanguageRecord(
             "<prefix><gray><color:#FCD05C><queue></color:#FCD05C> has been deleted!</gray>",
             "<prefix><red>You are not in a match!</red>",
             "<prefix><color:#FCD05C><player></color:#FCD05C><gray> left the match!</gray>",
-            "<prefix><color:#FCD05C><player></color:#FCD05C><gray> forfeited the match!</gray>");
+            "<prefix><color:#FCD05C><player></color:#FCD05C><gray> forfeited the match!</gray>",
+            "<color:#FCD05C><count></color>",
+            "<gray>Prepare for the fight! </gray>",
+            "<color:#FCD05C>GO!</color>",
+            "<gray>Let the fight begain!</gray>");
 }

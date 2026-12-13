@@ -51,6 +51,13 @@ public class MessageService {
         player.showTitle(Title.title(render(player, title, placeholders), render(player, subtitle, placeholders)));
     }
 
+    public void sendTitle(
+            Player player, String title, String subtitle, int x, int y, int z, TagResolver... placeholders) {
+
+        player.showTitle(
+                Title.title(render(player, title, placeholders), render(player, subtitle, placeholders), x, y, z));
+    }
+
     public Component render(CommandSourceStack stack, String template, TagResolver... placeholders) {
         return deserialize(template, placeholders);
     }
