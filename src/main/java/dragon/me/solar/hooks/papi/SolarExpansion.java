@@ -17,6 +17,24 @@ import org.jetbrains.annotations.Nullable;
 
 public class SolarExpansion extends PlaceholderExpansion {
 
+    /** Returned by text placeholders when there is nothing to show. */
+    private static final String NONE = "null";
+
+    /** Returned by numeric placeholders when there is no data. */
+    private static final String ZERO = "0";
+
+    /** Returned by the winrate placeholder when no games were played. */
+    private static final String NO_WINRATE = "0.0%";
+
+    /** Argument meaning "every kit" or "every queue". */
+    private static final String ALL = "*";
+
+    /** Token replaced with the requesting player's name. */
+    private static final String SELF_TOKEN = "{player}";
+
+    /** Names listed by members/opponents when no limit is given. */
+    private static final int DEFAULT_NAME_LIMIT = 1;
+
     private final Solar instance;
 
     public SolarExpansion(Solar instance) {
@@ -47,457 +65,317 @@ public class SolarExpansion extends PlaceholderExpansion {
     public @Nullable String onRequest(OfflinePlayer player, @NotNull String params) {
         String[] args = params.split(":");
 
-        if (args.length == 0) {
+        if (args.length < 2) {
             return null;
         }
-        // Tinstance.getLogger().info("[PAPI-DEBUG] params=" + Arrays.toString(args));
-        switch (args[0].toLowerCase(Locale.ROOT)) {
-            case "wins":
-                if (args.length < 3) {
-                    return null;
-                }
 
-                return handleWins(
-                        player.getPlayer(),
-                        args[1],
-                        Bukkit.getOfflinePlayer(args[2].replace("{player}", player.getName())));
-            case "losses":
-                if (args.length < 3) {
-                    return null;
-                }
+        String type = args[0].toLowerCase(Locale.ROOT);
 
-                return handleLosses(
-                        player.getPlayer(),
-                        args[1],
-                        Bukkit.getOfflinePlayer(args[2].replace("{player}", player.getName())));
-            case "elo":
-                if (args.length < 3) {
-                    return null;
-                }
-                return handleElo(
-                        player.getPlayer(),
-                        args[1],
-                        Bukkit.getOfflinePlayer(args[2].replace("{player}", player.getName())));
+        switch (type) {
             case "inqueue":
-                if (args.length < 2) {
-                    return null;
-                }
+                return handleInQueue(args[1]);
 
-                return handleInQueue(player.getPlayer(), args[1]);
+            case "wins":
+            case "losses":
+            case "elo":
             case "isinqueue":
-                if (args.length < 3) {
-                    return null;
-                }
-
-                return handleIsInQueue(
-                        player.getPlayer(),
-                        args[1],
-                        Bukkit.getOfflinePlayer(args[2].replace("{player}", player.getName())));
             case "winrate":
                 if (args.length < 3) {
                     return null;
                 }
-
-                return handleWinrate(
-                        player.getPlayer(),
-                        args[1],
-                        Bukkit.getOfflinePlayer(args[2].replace("{player}", player.getName())));
+                return handleTargeted(type, args[1], resolveTarget(player, args[2]));
 
             case "match":
-                if (args.length < 2) {
+                if (player == null) {
                     return null;
                 }
+                return handleMatchPlaceholders(player.getUniqueId(), args[1], parseLimit(args));
 
-                return handleMatchPlaceholders(player.getPlayer(), args[1], args);
             case "party":
-                if (args.length < 2) {
+                if (player == null) {
                     return null;
                 }
-
-                return handleParty(player.getPlayer(), args);
+                return handleParty(player.getUniqueId(), args[1], parseLimit(args));
 
             default:
                 return null;
         }
     }
 
-    // Party placeholders
-    private String handleParty(Player player, String[] params) {
-
-        UUID uuid = player.getUniqueId();
-
-        InMemoryParty party = Solar.context().partyManager.getPartyByMember(uuid);
-        int count = params.length == 3 ? Integer.parseInt(params[2]) : 1;
-        switch (params[1].toLowerCase(Locale.ROOT)) {
-            case "inparty":
-                return String.valueOf(party != null);
-            case "leader":
-                if (party == null) return "null";
-                return Bukkit.getPlayer(party.getOwner()).getName();
-            case "size":
-                if (party == null) return "null";
-                return String.valueOf(party.getMemberList().size());
-            case "max":
-                if (party == null) return "null";
-                return String.valueOf(party.getMaxMembers());
-            case "members":
-                if (party == null) return "null";
-                List<String> names = new ArrayList<>();
-                int c = 0;
-                for (UUID u : party.getMemberList()) {
-                    if (c >= count) break;
-
-                    names.add(u.toString());
-                }
-                boolean hasMore = names.size() > count;
-
-                return String.join(", ", names) + (hasMore ? "..." : "");
+    private @Nullable OfflinePlayer resolveTarget(@Nullable OfflinePlayer requester, String raw) {
+        if (SELF_TOKEN.equals(raw)) {
+            return requester;
         }
 
-        return "null";
+        String name = raw;
+        if (raw.contains(SELF_TOKEN)) {
+            if (requester == null || requester.getName() == null) {
+                return null;
+            }
+            name = raw.replace(SELF_TOKEN, requester.getName());
+        }
+
+        return Bukkit.getOfflinePlayerIfCached(name);
+    }
+
+    private String handleTargeted(String type, String key, @Nullable OfflinePlayer target) {
+        if (target == null) {
+            if (type.equals("isinqueue")) return "false";
+            if (type.equals("winrate")) return NO_WINRATE;
+            return ZERO;
+        }
+
+        UUID uuid = target.getUniqueId();
+
+        return switch (type) {
+            case "wins" -> String.valueOf(totalWins(uuid, key));
+            case "losses" -> String.valueOf(totalLosses(uuid, key));
+            case "elo" -> handleElo(uuid, key);
+            case "isinqueue" -> handleIsInQueue(uuid, key);
+            case "winrate" -> handleWinrate(uuid, key);
+            default -> null;
+        };
+    }
+
+    private int parseLimit(String[] args) {
+        if (args.length < 3) {
+            return DEFAULT_NAME_LIMIT;
+        }
+
+        try {
+            return Math.max(0, Integer.parseInt(args[2]));
+        } catch (NumberFormatException e) {
+            return DEFAULT_NAME_LIMIT;
+        }
+    }
+
+    private String joinLimited(List<String> names, int total, int limit) {
+        String joined = String.join(", ", names);
+        return total > limit ? joined + "..." : joined;
+    }
+
+    private String handleParty(UUID uuid, String arg, int limit) {
+        InMemoryParty party = Solar.context().partyManager.getPartyByMember(uuid);
+        String key = arg.toLowerCase(Locale.ROOT);
+
+        if (key.equals("inparty")) {
+            return String.valueOf(party != null);
+        }
+
+        if (party == null) {
+            return NONE;
+        }
+
+        switch (key) {
+            case "leader":
+                return nameOf(party.getOwner());
+            case "size":
+                return String.valueOf(party.getMemberList().size());
+            case "max":
+                return String.valueOf(party.getMaxMembers());
+            case "members":
+                List<String> names = party.getMemberList().stream()
+                        .limit(limit)
+                        .map(this::nameOf)
+                        .toList();
+                return joinLimited(names, party.getMemberList().size(), limit);
+            default:
+                return NONE;
+        }
+    }
+
+    private String nameOf(UUID uuid) {
+        String name = Bukkit.getOfflinePlayer(uuid).getName();
+        return name != null ? name : NONE;
     }
 
     //  Match placeholders ( %solar_match:xxxx% )
-    private String handleMatchPlaceholders(Player player, String arg, String[] params) {
-
-        UUID uuid = player.getUniqueId();
-
+    private String handleMatchPlaceholders(UUID uuid, String arg, int limit) {
         InMemoryMatch match = Solar.context().matchManager.getMatchForViewer(uuid);
+        String key = arg.toLowerCase(Locale.ROOT);
 
-        int count = params.length == 3 ? Integer.parseInt(params[2]) : 1;
-
-        switch (arg.toLowerCase(Locale.ROOT)) {
+        switch (key) {
             case "active":
                 return String.valueOf(match != null);
-
-            case "kit":
-                if (match != null) return match.getKit();
-                return "null";
-
-            case "arena":
-                if (match != null) return match.getArenaName();
-                return "null";
-
-            case "state":
-                if (match != null) return match.getStage().name();
-                return "null";
-            case "rounds":
-                if (match != null) return String.valueOf("FT" + match.getRounds());
-                return "null";
-
-            case "round":
-                if (match != null) return String.valueOf(match.getCurrentRound());
-                return "null";
-
-            case "duration":
-                if (match != null) {
-
-                    Instant start = Instant.ofEpochMilli(match.getStartMillis());
-                    Duration duration = Duration.between(start, Instant.now());
-
-                    long secs = Math.max(0, duration.getSeconds());
-                    long mins = secs / 60;
-                    long remainingSecs = secs % 60;
-
-                    return String.format("%02d:%02d", mins, remainingSecs);
-                }
-
-                return "null";
             case "score":
-                if (match != null) {
-                    return getScore(player);
-                }
-                return "0";
-
+                return match == null ? ZERO : getScore(match, uuid);
             case "opponent_score":
-                if (match != null) {
-                    return getOpponentScore(player);
-                }
-                return getOpponentScore(player);
-
-            case "opponents":
-                if (match == null) return "null";
-
-                List<String> names = new ArrayList<>();
-
-                InMemoryTeam ownTeam = match.getTeamByMember(uuid);
-
-                boolean spectator = match.getSpectatorList().contains(uuid);
-
-                for (InMemoryTeam team : match.getTeamList()) {
-
-                    if (!spectator && team.equals(ownTeam)) {
-                        continue;
-                    }
-
-                    for (TeamPlayer tp : team.getMembers()) {
-
-                        Player target = Bukkit.getPlayer(tp.uuid());
-
-                        if (target == null) continue;
-
-                        names.add(target.getName());
-                    }
-                }
-
-                if (names.isEmpty()) return "";
-
-                boolean hasMore = names.size() > count;
-
-                if (hasMore) {
-                    names = names.subList(0, count);
-                }
-
-                return String.join(", ", names) + (hasMore ? "..." : "");
+                return match == null ? ZERO : getOpponentScore(match, uuid);
+            default:
+                break;
         }
 
-        return null;
+        if (match == null) {
+            return NONE;
+        }
+
+        switch (key) {
+            case "kit":
+                return match.getKit();
+            case "arena":
+                return match.getArenaName();
+            case "state":
+                return match.getStage().name();
+            case "rounds":
+                return "FT" + match.getRounds();
+            case "round":
+                return String.valueOf(match.getCurrentRound());
+            case "duration":
+                return formatDuration(match.getStartMillis());
+            case "opponents":
+                return getOpponents(match, uuid, limit);
+            default:
+                return null;
+        }
     }
 
-    private String getScore(Player p) {
+    private String formatDuration(long startMillis) {
+        Duration duration = Duration.between(Instant.ofEpochMilli(startMillis), Instant.now());
+        long secs = Math.max(0, duration.getSeconds());
 
-        UUID uuid = p.getUniqueId();
-        InMemoryMatch match = Solar.context().matchManager.getMatchForViewer(uuid);
+        return String.format(Locale.ROOT, "%02d:%02d", secs / 60, secs % 60);
+    }
 
-        if (match == null) return "0";
+    private String getOpponents(InMemoryMatch match, UUID uuid, int limit) {
+        InMemoryTeam ownTeam = match.getTeamByMember(uuid);
+        boolean spectator = match.getSpectatorList().contains(uuid);
+        List<String> names = new ArrayList<>();
 
+        for (InMemoryTeam team : match.getTeamList()) {
+            if (!spectator && team.equals(ownTeam)) {
+                continue;
+            }
+
+            for (TeamPlayer tp : team.getMembers()) {
+                Player target = Bukkit.getPlayer(tp.uuid());
+
+                if (target != null) {
+                    names.add(target.getName());
+                }
+            }
+        }
+
+        return joinLimited(names.stream().limit(limit).toList(), names.size(), limit);
+    }
+
+    private String getScore(InMemoryMatch match, UUID uuid) {
         if (match.getSpectatorList().contains(uuid)) {
-            if (match.isFFA()) return "0";
+            if (match.isFFA() || match.getTeamList().isEmpty()) return ZERO;
 
-            return match.getTeamList().isEmpty()
-                    ? "0"
-                    : String.valueOf(match.getTeamList().getFirst().getRoundWins());
+            return String.valueOf(match.getTeamList().getFirst().getRoundWins());
         }
 
         InMemoryTeam team = match.getTeamByMember(uuid);
 
-        return team == null ? "0" : String.valueOf(team.getRoundWins());
+        return team == null ? ZERO : String.valueOf(team.getRoundWins());
     }
 
-    private String getOpponentScore(Player p) {
-
-        UUID uuid = p.getUniqueId();
-        InMemoryMatch match = Solar.context().matchManager.getMatchForViewer(uuid);
-
-        if (match == null) return "0";
+    private String getOpponentScore(InMemoryMatch match, UUID uuid) {
+        boolean spectator = match.getSpectatorList().contains(uuid);
 
         if (match.isFFA()) {
-
-            if (match.getSpectatorList().contains(uuid)) {
-                return String.valueOf(match.getTeamList().stream()
-                        .mapToInt(InMemoryTeam::getRoundWins)
-                        .max()
-                        .orElse(0));
-            }
-
-            InMemoryTeam ownTeam = match.getTeamByMember(uuid);
+            InMemoryTeam ownTeam = spectator ? null : match.getTeamByMember(uuid);
 
             return String.valueOf(match.getTeamList().stream()
-                    .filter(team -> !team.equals(ownTeam))
+                    .filter(team -> ownTeam == null || !team.equals(ownTeam))
                     .mapToInt(InMemoryTeam::getRoundWins)
                     .max()
                     .orElse(0));
         }
 
-        if (match.getSpectatorList().contains(uuid)) {
+        if (spectator) {
             return match.getTeamList().size() < 2
-                    ? "0"
+                    ? ZERO
                     : String.valueOf(match.getTeamList().get(1).getRoundWins());
         }
 
         InMemoryTeam ownTeam = match.getTeamByMember(uuid);
 
-        if (ownTeam == null) return "0";
+        if (ownTeam == null) return ZERO;
 
-        InMemoryTeam opponentTeam = match.getTeamList().stream()
+        return match.getTeamList().stream()
                 .filter(team -> !team.equals(ownTeam))
                 .findFirst()
-                .orElse(null);
-
-        return opponentTeam == null ? "0" : String.valueOf(opponentTeam.getRoundWins());
+                .map(team -> String.valueOf(team.getRoundWins()))
+                .orElse(ZERO);
     }
 
-    // Is in queue placeholder
-    private String handleIsInQueue(Player player, String queue, OfflinePlayer target) {
+    private String handleIsInQueue(UUID uuid, String queue) {
+        var queues = Solar.context().queueManager.queueManagerMap;
 
-        UUID uuid = target != null ? target.getUniqueId() : player.getUniqueId();
-
-        // All queues
-        if ("*".equals(queue)) {
-
-            for (var queueManager : Solar.context().queueManager.queueManagerMap.values()) {
-                if (queueManager.queue.contains(uuid)) {
-                    return "true";
-                }
-            }
-
-            return "false";
+        if (ALL.equals(queue)) {
+            return String.valueOf(queues.values().stream().anyMatch(q -> q.queue.contains(uuid)));
         }
 
-        // Specific queue
-        if (queue != null && !queue.isBlank()) {
+        var queueManager = queues.get(queue);
 
-            var queueManager = Solar.context().queueManager.queueManagerMap.get(queue);
-
-            if (queueManager == null) {
-                return "false";
-            }
-
-            return String.valueOf(queueManager.queue.contains(uuid));
-        }
-
-        return "false";
+        return String.valueOf(queueManager != null && queueManager.queue.contains(uuid));
     }
 
-    // inq. placeholder
-    private String handleInQueue(Player player, String queue) {
+    private String handleInQueue(String queue) {
+        var queues = Solar.context().queueManager.queueManagerMap;
 
-        // UUID uuid = player.getUniqueId();
-
-        // All queues
-        if ("*".equals(queue)) {
-            int sum = 0;
-
-            for (String s : Solar.context().queueManager.queueManagerMap.keySet()) {
-
-                sum += Solar.context().queueManager.get(s).queue.size();
-            }
-
-            return String.valueOf(sum);
-        }
-
-        // Specific kit
-        if (queue != null && !queue.isBlank()) {
-
-            int queueSize = Solar.context().queueManager.get(queue).queue.size();
-
-            return String.valueOf(queueSize);
-        }
-
-        return null;
-    }
-
-    // Win placeholder
-    private String handleWins(Player player, String kit, OfflinePlayer target) {
-
-        UUID uuid = target != null ? target.getUniqueId() : player.getUniqueId();
-
-        // All kits
-        if ("*".equals(kit)) {
-            int sum = 0;
-
-            for (String kitId : Solar.context().kitManager.getKits().keySet()) {
-                sum += Solar.context().cache.getWins(uuid, kitId);
-            }
-
-            return String.valueOf(sum);
-        }
-
-        // Specific kit
-        if (kit != null && !kit.isBlank()) {
-
-            return String.valueOf(Solar.context().cache.getWins(uuid, kit));
-        }
-
-        return null;
-    }
-
-    // Losses placeholder
-    private String handleLosses(Player player, String kit, OfflinePlayer target) {
-
-        UUID uuid = target != null ? target.getUniqueId() : player.getUniqueId();
-
-        // All kits
-        if ("*".equals(kit)) {
-            int sum = 0;
-
-            for (String kitId : Solar.context().kitManager.getKits().keySet()) {
-                sum += Solar.context().cache.getLosses(uuid, kitId);
-            }
-            //            instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ",
-            // sum=" + sum);
-            return String.valueOf(sum);
-        }
-
-        // Specific kit
-        if (kit != null && !kit.isBlank()) {
-            //            instance.getLogger()
-            //                    .info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName() + ", wins="
-            //                            + Solar.context().cache.getWins(uuid, kit));
-            return String.valueOf(Solar.context().cache.getLosses(uuid, kit));
-        }
-        // instance.getLogger().info("[PAPI-DEBUG] kit=" + kit + ", target=" + target.getName());
-        return null;
-    }
-
-    // Elo placeholder
-    private String handleElo(Player player, String queue, OfflinePlayer target) {
-
-        UUID uuid = target != null ? target.getUniqueId() : player.getUniqueId();
-
-        // All kits
-        if ("*".equals(queue)) {
-            int sum = 0;
-
-            for (String queueId : Solar.context().queueManager.queueManagerMap.keySet()) {
-                sum += Solar.context().cache.getElo(uuid, queueId);
-            }
-
+        if (ALL.equals(queue)) {
             return String.valueOf(
-                    sum / Solar.context().queueManager.queueManagerMap.size());
+                    queues.values().stream().mapToInt(q -> q.queue.size()).sum());
         }
 
-        // Specific kit
-        if (queue != null && !queue.isBlank()) {
+        var queueManager = queues.get(queue);
+
+        return queueManager == null ? ZERO : String.valueOf(queueManager.queue.size());
+    }
+
+    private int totalWins(UUID uuid, String kit) {
+        if (!ALL.equals(kit)) {
+            return Solar.context().cache.getWins(uuid, kit);
+        }
+
+        int sum = 0;
+        for (String kitId : Solar.context().kitManager.getKits().keySet()) {
+            sum += Solar.context().cache.getWins(uuid, kitId);
+        }
+        return sum;
+    }
+
+    private int totalLosses(UUID uuid, String kit) {
+        if (!ALL.equals(kit)) {
+            return Solar.context().cache.getLosses(uuid, kit);
+        }
+
+        int sum = 0;
+        for (String kitId : Solar.context().kitManager.getKits().keySet()) {
+            sum += Solar.context().cache.getLosses(uuid, kitId);
+        }
+        return sum;
+    }
+
+    private String handleElo(UUID uuid, String queue) {
+        if (!ALL.equals(queue)) {
             return String.valueOf(Solar.context().cache.getElo(uuid, queue));
         }
 
-        return null;
+        var queueIds = Solar.context().queueManager.queueManagerMap.keySet();
+
+        if (queueIds.isEmpty()) {
+            return ZERO;
+        }
+
+        int sum = 0;
+        for (String queueId : queueIds) {
+            sum += Solar.context().cache.getElo(uuid, queueId);
+        }
+
+        return String.valueOf(sum / queueIds.size());
     }
 
-    // Winrate placeholder
-    private String handleWinrate(Player player, String queue, OfflinePlayer target) {
+    private String handleWinrate(UUID uuid, String kit) {
+        int wins = totalWins(uuid, kit);
+        int games = wins + totalLosses(uuid, kit);
 
-        UUID uuid = target != null ? target.getUniqueId() : player.getUniqueId();
-
-        if ("*".equals(queue)) {
-            int wins = 0;
-            int losses = 0;
-
-            for (String queueId : Solar.context().queueManager.queueManagerMap.keySet()) {
-                int queueWins = Solar.context().cache.getWins(uuid, queueId);
-                int queueLosses = Solar.context().cache.getLosses(uuid, queueId);
-
-                //                Solar.instance().getLogger().info(
-                //                        queueId + " -> " + queueWins + "W / " + queueLosses + "L"
-                //                );
-
-                wins += queueWins;
-                losses += queueLosses;
-            }
-
-            int games = wins + losses;
-
-            if (games == 0) {
-                return "0.0%";
-            }
-
-            return String.format("%.2f%%", (double) wins / games * 100);
+        if (games == 0) {
+            return NO_WINRATE;
         }
 
-        if (queue != null && !queue.isBlank()) {
-            int wins = Solar.context().cache.getWins(uuid, queue);
-            int losses = Solar.context().cache.getLosses(uuid, queue);
-
-            int games = wins + losses;
-
-            if (games == 0) {
-                return "0.0%";
-            }
-
-            return String.format("%.2f%%", (double) wins / games * 100);
-        }
-
-        return null;
+        return String.format(Locale.ROOT, "%.2f%%", (double) wins / games * 100);
     }
 }
