@@ -76,7 +76,7 @@ jobs:
         env:
           GH_USERNAME: ${{ secrets.GH_USERNAME }}
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-        run: ./gradlew proguard
+        run: ./gradlew shadowJar
 
       # The jar never goes to the public repo. This keeps it as a private artifact
       # so you can download it and upload it to your marketplace.
