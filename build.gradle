@@ -10,7 +10,7 @@ plugins {
 }
 
 group = 'dragon.me'
-version = '0.1.7.release.2'
+version = '0.1.7.release.3'
 
 repositories {
 	mavenCentral()

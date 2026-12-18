@@ -22,6 +22,15 @@ public class QueueLeaveArg {
             return;
         }
 
+        if (queue.equals("all")) {
+
+            context.queueService().leaveAllQueues(p.getUniqueId());
+
+            context.send(p, context.messages().language().leftQueue(), Placeholder.parsed("queue", "all"));
+
+            return;
+        }
+
         InMemoryQueue inMemoryQueue = context.queueManager().get(queue);
 
         if (inMemoryQueue == null) {

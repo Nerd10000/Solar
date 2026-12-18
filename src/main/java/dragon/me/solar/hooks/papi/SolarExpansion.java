@@ -270,6 +270,7 @@ public class SolarExpansion extends PlaceholderExpansion {
         return team == null ? ZERO : String.valueOf(team.getRoundWins());
     }
 
+    @SuppressWarnings("null")
     private String getOpponentScore(InMemoryMatch match, UUID uuid) {
         boolean spectator = match.getSpectatorList().contains(uuid);
 
