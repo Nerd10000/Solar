@@ -111,6 +111,7 @@ public class SolarCommand {
 
         try {
             Solar.context().configManager.reloadAll();
+            Solar.context().gateService.reload();
             stack.getSender()
                     .sendMessage(Solar.context()
                             .miniMessage

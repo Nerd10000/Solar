@@ -33,7 +33,11 @@ public class DatabaseManager {
 
     public DatabaseManager(String filename, DatabaseConfig databaseConfig) {
 
-        switch (databaseConfig.type().toLowerCase()) {
+        if (databaseConfig == null) {
+            databaseConfig = DatabaseConfig.DEFAULTS;
+        }
+
+        switch (databaseConfig.type()) {
             case "sqlite":
                 this.url = "jdbc:sqlite:" + Solar.instance().getDataPath() + "/" + filename;
                 break;
@@ -43,12 +47,12 @@ public class DatabaseManager {
                         + "&autoReconnect=true&serverTimezone=UTC";
                 break;
             default:
-                throw new IllegalArgumentException("Unknown database type");
+                throw new IllegalArgumentException(
+                        "Unknown database type: " + databaseConfig.type() + " (expected sqlite or mysql)");
         }
 
         try {
-
-            switch (databaseConfig.type().toLowerCase()) {
+            switch (databaseConfig.type()) {
                 case "sqlite":
                     this.source = new JdbcConnectionSource(this.url);
                     break;
@@ -57,7 +61,8 @@ public class DatabaseManager {
                             new JdbcConnectionSource(this.url, databaseConfig.username(), databaseConfig.password());
                     break;
                 default:
-                    throw new IllegalArgumentException("Unknown database type");
+                    throw new IllegalArgumentException(
+                            "Unknown database type: " + databaseConfig.type() + " (expected sqlite or mysql)");
             }
 
             this.statsDao = DaoManager.createDao(source, PlayerStat.class);

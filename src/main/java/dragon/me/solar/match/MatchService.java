@@ -148,6 +148,7 @@ public class MatchService {
             Boolean success,
             Throwable error,
             @Nullable Runnable onStarted) {
+        if (match.getStage() != MatchStageEnum.STARTING) return;
         if (error != null || !Boolean.TRUE.equals(success)) {
             abortMatchStart(
                     match,
@@ -156,6 +157,7 @@ public class MatchService {
         }
 
         try {
+            Solar.context().gateService.prepare(match, gridManager.getCenter(match.getGridSlot()));
             List<TeamPlayer> members = match.getMembers();
             List<CompletableFuture<KitLayout>> layouts = members.stream()
                     .map(member -> kitService.loadLayout(member.uuid(), kit.kitId))
@@ -193,6 +195,7 @@ public class MatchService {
             boolean firstRound,
             Throwable layoutError,
             @Nullable Runnable onStarted) {
+        if (match.getStage() != MatchStageEnum.STARTING || match.getGridSlot() < 0) return;
         if (layoutError != null) {
             abortMatchStart(match, layoutError);
             return;
@@ -426,6 +429,7 @@ public class MatchService {
         }
 
         match.setStage(MatchStageEnum.STARTING);
+        Solar.context().gateService.close(match);
 
         if (winner != null) {
             winner.setRoundWins(winner.getRoundWins() + 1);
@@ -711,13 +715,14 @@ public class MatchService {
     }
 
     private void cleanupArena(InMemoryMatch match) {
+        Solar.context().gateService.close(match);
         int gridSlot = match.getGridSlot();
         String arenaName = match.getArenaName();
         if (gridSlot < 0) {
             return;
         }
 
-        gridManager.free(gridSlot);
+        match.setGridSlot(-1);
         if (arenaName != null) {
             BlockVector3 center = gridManager.getCenter(gridSlot);
             FaweHook.clearArena(arenaName, center)
@@ -728,6 +733,8 @@ public class MatchService {
                         }
                         gridManager.free(gridSlot);
                     }));
+        } else {
+            gridManager.free(gridSlot);
         }
     }
 }

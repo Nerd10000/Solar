@@ -25,16 +25,19 @@ public class MessageService {
     }
 
     private Component deserialize(String template, TagResolver... placeholders) {
-        TagResolver prefix =
-                Placeholder.parsed("prefix", configManager.languageRecord().prefix());
+        TagResolver prefix = Placeholder.parsed(
+                "prefix",
+                java.util.Objects.requireNonNullElse(
+                        configManager.languageRecord().prefix(), ""));
 
         TagResolver[] resolvers =
                 Stream.concat(Stream.of(prefix), Arrays.stream(placeholders)).toArray(TagResolver[]::new);
 
-        return miniMessage.deserialize(template, resolvers);
+        return miniMessage.deserialize(java.util.Objects.requireNonNullElse(template, ""), resolvers);
     }
 
     public Component render(Player player, String template, TagResolver... placeholders) {
+        if (template == null || template.isEmpty()) return Component.empty();
         if (player != null && Solar.context().compatibilityChecker.isCompatibleWith(Compatibilities.PAPI)) {
             template = PlaceholderAPI.setPlaceholders(player, template);
         }

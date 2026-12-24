@@ -28,6 +28,12 @@ public record SettingsRecord(
 
         @Setting("enable-better-replay-support") boolean enableBetterReplaySupport) {
 
+    public SettingsRecord {
+        if (databaseConfig == null) {
+            databaseConfig = DatabaseConfig.DEFAULTS;
+        }
+    }
+
     public static final SettingsRecord DEFAULTS = new SettingsRecord(
             GlobalArenaSettingsRecord.DEFAULTS,
             120000,
@@ -51,7 +57,7 @@ public record SettingsRecord(
             new ArrayList<>(List.of()),
             new ArrayList<>(List.of()),
             new ArrayList<>(List.of()),
-            new DatabaseConfig("sqlite", "localhost", 3306, "solar", "root", "SUPER SECRET PASSWORD HERE!", false),
+            DatabaseConfig.DEFAULTS,
             2,
             true);
 

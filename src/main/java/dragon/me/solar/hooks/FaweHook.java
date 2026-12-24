@@ -21,11 +21,12 @@ import com.sk89q.worldedit.world.block.BlockTypes;
 import dragon.me.solar.Solar;
 import dragon.me.solar.arena.InMemoryArena;
 import dragon.me.solar.configs.records.ArenaRecord;
+import java.io.ByteArrayInputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -39,10 +40,15 @@ public class FaweHook {
 
     private static final String SCHEMATIC_FORMAT = "sponge.3";
 
-    private static final Map<String, Clipboard> CLIPBOARDS = new ConcurrentHashMap<>();
+    private static final String SCHEMATIC_FOLDER = "schem/";
+
+    /** File extension for saved arena schematics. */
+    private static final String SCHEMATIC_EXTENSION = ".schem";
+
+    private static final Map<String, byte[]> SCHEMATIC_BYTES = new ConcurrentHashMap<>();
 
     public static void invalidateCache() {
-        CLIPBOARDS.clear();
+        SCHEMATIC_BYTES.clear();
     }
 
     public static CompletableFuture<Void> createArenaSchematic(InMemoryArena arena, World world) {
@@ -54,8 +60,8 @@ public class FaweHook {
             BlockVector3 origin =
                     BlockVector3.at((arena.minX + arena.maxX) / 2, arena.minY, (arena.minZ + arena.maxZ) / 2);
 
-            try (EditSession editSession = newSession(weWorld)) {
-                BlockArrayClipboard clipboard = new BlockArrayClipboard(region);
+            try (EditSession editSession = newSession(weWorld);
+                    BlockArrayClipboard clipboard = new BlockArrayClipboard(region)) {
                 clipboard.setOrigin(origin);
 
                 ForwardExtentCopy copy =
@@ -64,14 +70,15 @@ public class FaweHook {
                 copy.setCopyingBiomes(false);
                 Operations.complete(copy);
 
-                File file = new File(Solar.instance().getDataFolder(), "schem/" + arena.name + ".schem");
+                File file =
+                        new File(Solar.instance().getDataFolder(), SCHEMATIC_FOLDER + arena.name + SCHEMATIC_EXTENSION);
                 file.getParentFile().mkdirs();
 
                 try (ClipboardWriter writer = format().getWriter(new FileOutputStream(file))) {
                     writer.write(clipboard);
                 }
 
-                CLIPBOARDS.remove(arena.name);
+                SCHEMATIC_BYTES.remove(arena.name);
             } catch (Exception e) {
                 Solar.instance().getLogger().log(Level.SEVERE, "Failed to save arena " + arena.name, e);
             }
@@ -88,11 +95,9 @@ public class FaweHook {
         }
 
         return CompletableFuture.supplyAsync(() -> {
-            Clipboard clipboard = CLIPBOARDS.computeIfAbsent(arenaName, name -> readClipboard(arena));
-
-            try (EditSession editSession = newSession(BukkitAdapter.adapt(world))) {
-
-                ClipboardHolder holder = new ClipboardHolder(clipboard);
+            try (Clipboard clipboard = readClipboard(arenaName, arena);
+                    EditSession editSession = newSession(BukkitAdapter.adapt(world));
+                    ClipboardHolder holder = new ClipboardHolder(clipboard)) {
                 Operations.complete(holder.createPaste(editSession)
                         .to(center)
                         .ignoreAirBlocks(slotIsEmpty)
@@ -153,10 +158,23 @@ public class FaweHook {
         return format;
     }
 
-    private static Clipboard readClipboard(ArenaRecord arena) {
-        File file = new File(Solar.instance().getDataFolder(), arena.schematicPath());
-        try (ClipboardReader reader = format().getReader(new FileInputStream(file))) {
+    /**
+     * Builds a brand-new clipboard from the cached schematic bytes. The caller must
+     * close it.
+     */
+    private static Clipboard readClipboard(String arenaName, ArenaRecord arena) {
+        byte[] bytes = SCHEMATIC_BYTES.computeIfAbsent(arenaName, name -> readSchematicBytes(arena));
+        try (ClipboardReader reader = format().getReader(new ByteArrayInputStream(bytes))) {
             return reader.read();
+        } catch (IOException e) {
+            throw new UncheckedIOException("Failed to parse schematic for " + arenaName, e);
+        }
+    }
+
+    private static byte[] readSchematicBytes(ArenaRecord arena) {
+        File file = new File(Solar.instance().getDataFolder(), arena.schematicPath());
+        try {
+            return Files.readAllBytes(file.toPath());
         } catch (IOException e) {
             throw new UncheckedIOException("Failed to read " + file, e);
         }

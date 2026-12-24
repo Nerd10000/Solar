@@ -83,6 +83,7 @@ public class Solar extends JavaPlugin {
         context.queueActionbarService.tick();
 
         solarApiService = new SolarApiService(this);
+
         solarApiService.register(new SolarApiImpl());
 
         Bukkit.getScheduler().runTask(this, () -> Bukkit.getPluginManager()
@@ -116,6 +117,7 @@ public class Solar extends JavaPlugin {
             context.matchService.terminate(match);
         }
 
+        context.gateService.shutdown();
         cleanup();
 
         instance = null;
@@ -177,6 +179,7 @@ public class Solar extends JavaPlugin {
         parser.parse(
                 new PingCommand(),
                 new ArenaCommand(context.arenaManager, context.configManager, context.miniMessage),
+                new ArenaGateCommand(),
                 new ArenaCreateArg(context.messageService),
                 new ArenaEdgeArg(context.messageService),
                 new ArenaSpawnArg(context.messageService),

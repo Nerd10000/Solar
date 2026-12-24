@@ -137,6 +137,14 @@ public record LanguageRecord(
         @Setting("countdown-end-title") String countdownEndTitle,
         @Setting("countdown-end-subtitle") String countdownEndSubtitle) {
 
+    public LanguageRecord {
+        if (countdownTitle == null) countdownTitle = "<color:#FCD05C><count></color>";
+        if (countdownSubtitle == null) countdownSubtitle = "<gray>Prepare for the fight!</gray>";
+        if (countdownEndTitle == null) countdownEndTitle = "<color:#FCD05C>GO!</color>";
+        if (countdownEndSubtitle == null) countdownEndSubtitle = "<gray>Let the fight begin!</gray>";
+        if (prefix == null) prefix = "";
+    }
+
     public static final LanguageRecord DEFAULTS = new LanguageRecord(
             "<i><b><gradient:#FCD05C:#A48022>Solar</gradient></b></i> <grey>→<reset> ",
             "<prefix><red>This command can only be executed in-game!",

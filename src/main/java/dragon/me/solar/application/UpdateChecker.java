@@ -66,6 +66,7 @@ public final class UpdateChecker {
                     updateAvailable = true;
                 } else {
                     plugin.getLogger().info("[UpdateChecker] Plugin is up to date.");
+
                     updateAvailable = false;
                 }
 

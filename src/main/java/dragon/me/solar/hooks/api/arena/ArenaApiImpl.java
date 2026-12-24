@@ -18,14 +18,15 @@ public final class ArenaApiImpl implements ArenaAPI {
     @Override
     public Optional<Arena> getArena(String name) {
         ApiThreadGuard.requireServerThread("Arena lookup");
-        return Optional.ofNullable(arenaManager.getArena(name)).map(arena -> new Arena(arena.name));
+        return Optional.ofNullable(arenaManager.getArena(name))
+                .map(arena -> dragon.me.solar.Solar.context().gateService.snapshot(arena.name));
     }
 
     @Override
     public List<Arena> getArenas() {
         ApiThreadGuard.requireServerThread("Arena lookup");
         return arenaManager.getArenas().values().stream()
-                .map(arena -> new Arena(arena.name))
+                .map(arena -> dragon.me.solar.Solar.context().gateService.snapshot(arena.name))
                 .toList();
     }
 }

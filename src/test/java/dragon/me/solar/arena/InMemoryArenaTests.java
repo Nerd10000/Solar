@@ -47,4 +47,20 @@ class InMemoryArenaTests {
         assertThat(record.center()).isSameAs(center);
         assertThat(record.schematicPath()).isEqualTo("schem/duel.schem");
     }
+
+    @Test
+    void gateBoundsAcceptEitherCornerOrder() {
+        InMemoryArena arena = new InMemoryArena("duel");
+        arena.minX = 12;
+        arena.minY = 80;
+        arena.minZ = -4;
+        arena.maxX = -8;
+        arena.maxY = 60;
+        arena.maxZ = 10;
+
+        assertThat(arena.containsBlock(-8, 60, -4)).isTrue();
+        assertThat(arena.containsBlock(12, 80, 10)).isTrue();
+        assertThat(arena.containsBlock(13, 70, 0)).isFalse();
+        assertThat(arena.containsBlock(0, 59, 0)).isFalse();
+    }
 }
