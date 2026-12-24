@@ -1,16 +1,14 @@
 package dragon.me.solar.gate.renderer;
-/*
-import dragon.me.solar.api.gates.Gate;
+
+import com.sk89q.worldedit.math.BlockVector3;
 import dragon.me.solar.api.gates.GateBlock;
-import dragon.me.solar.arena.InMemoryArena;
+import org.bukkit.World;
 import org.bukkit.block.data.BlockData;
-*/
-/**
- * GateRenderer
- */
+
 public interface GateRenderer {
+    void setBlock(World world, BlockVector3 origin, GateBlock block, BlockData data);
 
-    // void setBlock(InMemoryArena arena, GateBlock block, BlockData blockData);
-
-    // void reset(InMemoryArena arena,Gate gate);
+    default void reset(World world, BlockVector3 origin, Iterable<GateBlock> blocks) {
+        blocks.forEach(block -> setBlock(world, origin, block, block.getOriginalData()));
+    }
 }

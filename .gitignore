@@ -128,3 +128,6 @@ TestProject/
 
 .vscode/
 bin/
+
+# Local Gradle dependency cache
+.gradle-user/

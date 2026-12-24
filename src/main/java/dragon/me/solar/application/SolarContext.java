@@ -38,6 +38,7 @@ public final class SolarContext {
     // Arena
     public final ArenaManager arenaManager;
     public final GridManager gridManager;
+    public final dragon.me.solar.gate.GateService gateService;
 
     // Kits
     public final FlagRegistry flagRegistry;
@@ -81,6 +82,7 @@ public final class SolarContext {
         // Arena
         this.gridManager = new GridManager(configManager);
         this.arenaManager = new ArenaManager();
+        this.gateService = new dragon.me.solar.gate.GateService(plugin);
 
         // Kits
         this.flagRegistry = KitFlagKeys.createRegistry();

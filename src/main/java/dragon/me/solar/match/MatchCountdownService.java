@@ -78,6 +78,7 @@ public class MatchCountdownService {
                             }
 
                             match.setStage(MatchStageEnum.ONGOING);
+                            Solar.context().gateService.open(match);
 
                             for (final TeamPlayer teamPlayer : match.getMembers()) {
                                 final Player player = Bukkit.getPlayer(teamPlayer.uuid());

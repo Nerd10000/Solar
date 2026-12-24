@@ -59,9 +59,9 @@ repositories {
 }
 
 dependencies {
-implementation("dragon.me:solar-api:2.1.2") {
+implementation("dragon.me:solar-api:2.1.6") {
 	exclude group: "io.papermc.paper", module: "paper-api"
-	exclude group: "org.jetbrains.kotlin", module: "kotlin-stdlib"
+
 }
 
 	implementation(platform("com.intellectualsites.bom:bom-newest:1.56"))
@@ -93,7 +93,7 @@ implementation("dragon.me:solar-api:2.1.2") {
 
 	testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.12.2")
-	testCompileOnly("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
+	testImplementation("io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT")
 	testImplementation("org.mockito:mockito-core:5.24.0")
 	testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3")
 	testImplementation("org.assertj:assertj-core:4.0.0-M1")

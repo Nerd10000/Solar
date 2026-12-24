@@ -4,6 +4,7 @@ import dragon.me.solar.Solar;
 import dragon.me.solar.api.SolarAPI;
 import dragon.me.solar.api.arena.ArenaAPI;
 import dragon.me.solar.api.flags.FlagRegistry;
+import dragon.me.solar.api.gates.animation.GateAnimationRegistry;
 import dragon.me.solar.api.kit.KitAPI;
 import dragon.me.solar.api.match.MatchAPI;
 import dragon.me.solar.api.party.PartyAPI;
@@ -26,6 +27,11 @@ public final class SolarApiImpl implements SolarAPI {
     private final KitAPI kits;
     private final PartyAPI parties;
     private final ArenaAPI arenas;
+
+    @Override
+    public GateAnimationRegistry getGateAnimations() {
+        return Solar.context().gateService;
+    }
 
     public SolarApiImpl() {
         this.flagRegistry = Solar.context().flagRegistry;
